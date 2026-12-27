@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master Terminal</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#04070a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+html,body{height:100%;margin:0}
+body{background:#04070a;color:#f1f4f6;font:16px/1.5 system-ui,sans-serif;display:grid;place-content:center;justify-items:center;gap:30px;text-align:center;padding:0 24px;box-sizing:border-box}
+main{display:grid;gap:12px;justify-items:center}main[hidden]{display:none}
+h1{font-size:24px;font-weight:600;margin:0}
+button,a{font:inherit;min-width:240px;box-sizing:border-box;padding:14px 20px;border-radius:99px;border:1px solid #56626b;background:none;color:inherit;text-decoration:none;cursor:pointer}
+button{background:#3d9bff;border-color:#3d9bff;color:#05080a;font-weight:600}
+p{margin:8px 0 0;color:#a3aeb6;max-width:34ch}
+:focus-visible{outline:2px solid #3d9bff;outline-offset:3px}
+img{width:min(46vw,190px);height:auto;border-radius:24%}
+</style>
+</head>
+<body>
+<img src="icon-512.png" alt="" width="512" height="512">
+<main id="door" hidden>
+<h1>Master Terminal</h1>
+<button id="add">Install</button>
+<a id="go" href="https://claude.ai/artifact/GWngFY9bMtxK92xrTV3QXv">Open without installing</a>
+<p id="how">In Chrome, tap the three dots at the top, then “Add to Home screen”, then “Install”.</p>
+</main>
+<script>
+// Opened from its icon: go straight to the app. Opened in the browser: offer to install it.
+const go = document.getElementById('go'), add = document.getElementById('add'), how = document.getElementById('how');
+if (location.search === '?app' || matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace(go.href);
+else document.getElementById('door').hidden = false;
+let ask = null;
+add.style.display = 'none';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; add.style.display = ''; how.textContent = 'It gets its own icon on your home screen.' });
+add.onclick = async () => { if (!ask) return; ask.prompt(); const r = await ask.userChoice; ask = null; add.style.display = 'none'; how.textContent = r.outcome === 'accepted' ? 'Done. Look for the icon on your home screen.' : 'Not installed. Reload this page to try again.' };
+addEventListener('appinstalled', () => { add.style.display = 'none'; how.textContent = 'Done. Look for the icon on your home screen.' });
+</script>
+</body>
+</html>
