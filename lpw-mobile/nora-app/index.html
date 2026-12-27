@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-who="nora">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<title>N.O.R.A.</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070504">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="N.O.R.A.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="new">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="lpw" viewBox="0 -20 216.9 90"><path d="M0 0L17.5 0L17.5 55L52 55L47.98 70L0 70ZM59 0H99C114 0 123 9.5 123 23.500S114 47 99 47H76.5V70H59ZM76.5 14.500V32.500H98C103.5 32.5 106 29 106 23.500S103.5 14.5 98 14.500ZM127 0L144.5 0L155.71 53.02L160.5 15L178 15L182.79 53.02L199.36 -20L216.86 -20L192.74 70L175.24 70L169.25 35.24L163.26 70L145.76 70Z"/></symbol>
+<symbol id="i-new" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+<symbol id="i-find" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5"/><path d="m13 13 4 4"/></symbol>
+<symbol id="i-left" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="M8 4v12"/></symbol>
+<symbol id="i-right" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="M12 4v12"/></symbol>
+<symbol id="i-send" viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></symbol>
+<symbol id="i-stop" viewBox="0 0 20 20"><rect x="6" y="6" width="8" height="8" rx="1.5" fill="currentColor"/></symbol>
+<symbol id="i-web" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M3.5 10h13M10 3.500c2.2 2 2.8 4.3 2.8 6.500s-.6 4.5-2.8 6.500c-2.2-2-2.8-4.3-2.8-6.500S7.8 5.5 10 3.500Z"/></symbol>
+<symbol id="i-pic" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2.5"/><circle cx="7.5" cy="8.5" r="1.3"/><path d="m4 15 4.5-4 3 2.500L14 11l3 3"/></symbol>
+<symbol id="i-more" viewBox="0 0 20 20"><circle cx="5" cy="10" r="1.2" fill="currentColor"/><circle cx="10" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1"/></symbol>
+<symbol id="i-again" viewBox="0 0 20 20"><path d="M15.5 10a5.5 5.5 0 1 1-1.7-4M14 3v3.200h-3.2"/></symbol>
+<symbol id="i-edit" viewBox="0 0 20 20"><path d="M12.5 4.5 15.5 7.5 7.5 15.5 4 16l.5-3.5 8-8Z"/></symbol>
+<symbol id="i-ok" viewBox="0 0 20 20"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></symbol>
+<symbol id="i-x" viewBox="0 0 20 20"><path d="m5.5 5.5 9 9M14.5 5.500l-9 9"/></symbol>
+<symbol id="i-set" viewBox="0 0 20 20"><path d="M4 6h7M15 6h1M4 14h1M9 14h7"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 20 20"><path d="M7.5 3.500h5l-.7 5 2.2 2.500H6l2.2-2.5-.7-5ZM10 11v5.5"/></symbol>
+<symbol id="i-down" viewBox="0 0 20 20"><path d="M10 4v12M5 11l5 5 5-5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 20 20"><path d="M3 6.500A1.500 1.500 0 0 1 4.500 5h3.200l1.700 2h6.100A1.500 1.500 0 0 1 17 8.500v5a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 3 13.500z"/></symbol>
+<symbol id="i-lib" viewBox="0 0 20 20"><path d="M4 4v12M7.500 4v12M11 4.500l4.500 11.200"/></symbol>
+<symbol id="i-plug" viewBox="0 0 20 20"><path d="M7 3v4M13 3v4M5 7h10v2.500a5 5 0 0 1-10 0zM10 14.500V17.500"/></symbol>
+<symbol id="i-user" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 16.500c.8-3 3-4.500 6-4.500s5.200 1.500 6 4.500"/></symbol>
+<symbol id="i-use" viewBox="0 0 20 20"><path d="M4 16V11M8 16V5M12 16V8.500M16 16v-3"/></symbol>
+<symbol id="i-lang" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.200 2 3.200 4.300 3.200 7s-1 5-3.200 7c-2.200-2-3.200-4.300-3.200-7S7.800 5 10 3z"/></symbol>
+<symbol id="i-help" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M8 8a2 2 0 1 1 2.800 1.900c-.6.3-.8.7-.8 1.300M10 13.800v.1"/></symbol>
+<symbol id="i-key" viewBox="0 0 20 20"><rect x="2.500" y="5" width="15" height="10" rx="2"/><path d="M5.500 8h.1M8.500 8h.1M11.500 8h.1M14.500 8h.1M6.500 12h7"/></symbol>
+<symbol id="i-cap" viewBox="0 0 20 20"><path d="M2.500 8 10 4.500 17.500 8 10 11.500zM5.500 9.500v4c2.500 2 6.500 2 9 0v-4M17.500 8v4"/></symbol>
+<symbol id="i-news" viewBox="0 0 20 20"><path d="M10 3l1.700 4.600L16.500 9.500l-4.800 1.900L10 16l-1.700-4.600L3.500 9.500l4.800-1.900z"/></symbol>
+<symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 9.200V14M10 6.300v.1"/></symbol>
+<symbol id="i-star" viewBox="0 0 20 20"><path d="M10 3.500l2 4.200 4.600.6-3.400 3.200.9 4.600-4.100-2.300-4.100 2.300.9-4.600L3.400 8.300 8 7.700z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 20 20"><path d="M8 5l5 5-5 5"/></symbol>
+<symbol id="i-back" viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5"/></symbol>
+<symbol id="i-updown" viewBox="0 0 20 20"><path d="M7 8l3-3 3 3M7 12l3 3 3-3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 20 20"><rect x="4.500" y="9" width="11" height="7.500" rx="1.800"/><path d="M7 9V6.800a3 3 0 0 1 6 0V9"/></symbol>
+<symbol id="i-bell" viewBox="0 0 20 20"><path d="M5 13.500c1-1 1.200-2.300 1.200-4.500a3.800 3.800 0 0 1 7.600 0c0 2.200.2 3.500 1.200 4.500zM8.500 16.200c.9.800 2.100.8 3 0"/></symbol>
+<symbol id="i-heart" viewBox="0 0 20 20"><path d="M10 16S3.500 12.200 3.500 7.900A3.300 3.300 0 0 1 10 6.700a3.300 3.300 0 0 1 6.500 1.200C16.500 12.200 10 16 10 16z"/></symbol>
+<symbol id="i-card" viewBox="0 0 20 20"><rect x="2.500" y="5" width="15" height="10.500" rx="2"/><path d="M2.500 8.500h15M5.500 12.500h3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 20 20"><path d="M2.500 10S5.200 5.300 10 5.300 17.500 10 17.500 10 14.800 14.700 10 14.700 2.500 10 2.500 10z"/><circle cx="10" cy="10" r="2.300"/></symbol>
+<symbol id="i-chat" viewBox="0 0 20 20"><path d="M4.500 4.500h11A1.500 1.500 0 0 1 17 6v6.500a1.500 1.500 0 0 1-1.500 1.500H9l-3.500 3v-3h-1A1.500 1.500 0 0 1 3 12.500V6a1.500 1.500 0 0 1 1.500-1.500z"/></symbol>
+<symbol id="i-big" viewBox="0 0 20 20"><path d="M11.500 4H16v4.500M16 4l-5 5M8.500 16H4v-4.500M4 16l5-5"/></symbol>
+<symbol id="i-bar" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="5" rx="2.500"/><path d="M6 13h8M8 16h4"/></symbol>
+<symbol id="i-pc" viewBox="0 0 20 20"><path d="M10 3v8M6.500 7.500 10 11l3.500-3.500M4 14v1.500A1.500 1.500 0 0 0 5.500 17h9a1.500 1.500 0 0 0 1.500-1.500V14"/></symbol>
+<symbol id="i-say" viewBox="0 0 20 20"><path d="M4 8v4h2.500L10 15V5L6.500 8zM13 7.500a3.600 3.600 0 0 1 0 5M15 5.300a6.600 6.600 0 0 1 0 9.400"/></symbol>
+<symbol id="i-up" viewBox="0 0 20 20"><path id="thumb" d="M7 9l2.700-5.600c1.300 0 2.100.9 1.900 2.200L11.200 8h4a1.400 1.400 0 0 1 1.400 1.700l-1.100 4.700a1.700 1.700 0 0 1-1.700 1.300H7zM7 9H4v6.700h3"/></symbol>
+<symbol id="i-dn" viewBox="0 0 20 20"><use href="#thumb" transform="rotate(180 10 10)"/></symbol>
+</defs></svg>
+
+<div id="all">
+<nav id="bar" aria-label="Menus"></nav>
+<div id="app">
+  <aside id="left" aria-label="Your chats">
+    <div class="brand"><svg class="lpw" aria-hidden="true"><use href="#lpw"/></svg><span>Dynamics</span></div>
+    <button id="new" class="row lead" data-a="new"><svg><use href="#i-new"/></svg><span>New chat</span></button>
+    <button class="row" data-a="search"><svg><use href="#i-find"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+    <button class="row" data-a="page" data-v="projects" data-p="projects"><svg><use href="#i-folder"/></svg><span>Projects</span></button>
+    <button class="row" data-a="page" data-v="library" data-p="library"><svg><use href="#i-lib"/></svg><span>Your library</span></button>
+    <button class="row" data-a="page" data-v="plugins" data-p="plugins"><svg><use href="#i-plug"/></svg><span>Plugins</span></button>
+    <nav id="list" aria-label="Your chats"></nav>
+    <button id="inst" class="row" hidden><svg><use href="#i-pc"/></svg><span>Install on my PC</span></button>
+    <p id="insth" class="soft" role="status" hidden></p>
+    <button id="me" class="row" aria-haspopup="menu" aria-expanded="false" aria-label="Your account"></button>
+  </aside>
+
+  <main id="mid">
+    <header id="top">
+      <button class="ic" id="tl" aria-label="Show or hide your chats" aria-expanded="true"><svg><use href="#i-left"/></svg></button>
+      <div class="brand small" aria-hidden="true"><svg class="lpw"><use href="#lpw"/></svg></div>
+      <div id="mini" aria-hidden="true"></div>
+      <div class="who"><h1 id="title">N.O.R.A.</h1><p id="state" role="status">Ready</p></div>
+      <button class="ic" id="tr" aria-label="Show or hide the panel" aria-expanded="true"><svg><use href="#i-right"/></svg></button>
+    </header>
+    <div id="scroll" tabindex="-1">
+      <section id="hello">
+        <div id="stage"><canvas id="rings" role="img" aria-label="The form of Nora: one thread of gold that weaves a ring"></canvas></div>
+        <h2 id="hi"></h2>
+        <p id="hi2"></p>
+      </section>
+      <div id="talk" role="log" aria-label="Conversation" aria-live="off"></div>
+    </div>
+    <section id="page" aria-live="off"></section>
+    <div id="foot">
+      <button id="bottom" class="ic" aria-label="Go to the last message" hidden><svg><use href="#i-down"/></svg></button>
+      <div id="starts" aria-label="Ideas to start"></div>
+      <div id="pbo" aria-hidden="true"></div>
+      <div id="gem" role="status" hidden></div>
+      <form id="box">
+        <div id="pics" hidden></div>
+        <textarea id="q" rows="1" placeholder="Talk to Nora" aria-label="Your message" enterkeyhint="send"></textarea>
+        <div class="tools">
+          <button type="button" class="ic" id="pic" aria-label="Add a picture" hidden><svg><use href="#i-pic"/></svg></button>
+          <button type="button" class="tg" id="web" aria-pressed="false" hidden><svg><use href="#i-web"/></svg><span>Web</span></button>
+          <button type="button" class="tg" id="deep" aria-pressed="false"><span>Think longer</span></button>
+          <span class="gap"></span>
+          <button type="submit" id="go" aria-label="Send"><svg><use href="#i-send"/></svg></button>
+        </div>
+        <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+      </form>
+      <button type="button" class="ic" id="pbx" aria-label="Open the whole app" title="Open the whole app"><svg><use href="#i-big"/></svg></button>
+      <p id="note">Beta. Nora can be wrong, check what matters.</p>
+    </div>
+    <nav id="dock" aria-label="Main pages">
+      <button type="button" data-a="home" data-p="" aria-label="Chat"><svg><use href="#i-chat"/></svg></button>
+      <button type="button" data-a="page" data-v="projects" data-p="projects" aria-label="Projects"><svg><use href="#i-folder"/></svg></button>
+      <button type="button" data-a="page" data-v="library" data-p="library" aria-label="Your library"><svg><use href="#i-lib"/></svg></button>
+      <button type="button" data-a="page" data-v="plugins" data-p="plugins" aria-label="Plugins"><svg><use href="#i-plug"/></svg></button>
+    </nav>
+  </main>
+
+  <aside id="right" aria-label="This chat and memory">
+    <section><h3>In this chat</h3><ol id="quests"></ol></section>
+    <section id="mem"><h3>Memory</h3><p class="soft">What Nora knows in every chat. Tell her “remember that…”, or write it here.</p><ul id="facts"></ul>
+      <form id="addf"><input id="fact" type="text" placeholder="Add something" aria-label="Something Nora should remember" maxlength="400" autocomplete="off"><button class="ic" aria-label="Add to memory"><svg><use href="#i-new"/></svg></button></form></section>
+  </aside>
+  <div id="veil"></div>
+</div>
+</div>
+
+<dialog id="welcome" aria-labelledby="w-t"><form method="dialog">
+  <svg class="lpw" aria-hidden="true"><use href="#lpw"/></svg>
+  <h2 id="w-t">Welcome. I am Nora.</h2>
+  <p>LPW Dynamics made me. Your chats stay on this phone.</p>
+  <label class="fl">What should I call you?<input id="w-name" type="text" maxlength="40" placeholder="Your first name" autocomplete="given-name" required></label>
+  <fieldset><legend>I speak to</legend><div class="seg"><label><input type="radio" name="wg" value="f"><span>A woman</span></label><label><input type="radio" name="wg" value="m"><span>A man</span></label><label><input type="radio" name="wg" value="" checked><span>Not said</span></label></div></fieldset>
+  <button class="btn main">Start</button>
+</form></dialog>
+<dialog id="search" aria-label="Search"><label><svg><use href="#i-find"/></svg><input id="find" type="search" placeholder="Search your chats, projects and settings" aria-label="Search" autocomplete="off"></label><div id="hits" role="listbox" aria-label="Results"></div></dialog>
+<dialog id="settings" aria-labelledby="s-t">
+  <aside><label class="find"><svg><use href="#i-find"/></svg><input id="s-find" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off"></label><nav id="s-nav" aria-label="Settings"></nav></aside>
+  <section><form method="dialog"><h2 id="s-t">Settings</h2><button class="ic" aria-label="Close"><svg><use href="#i-x"/></svg></button></form><div id="s-body"></div></section>
+</dialog>
+<div id="menu" role="menu" hidden></div>
+<div id="boot" aria-hidden="true"><div class="bl0"><svg class="lg0" viewBox="0 -20 216.9 90"></svg><span>Dynamics</span></div></div>
+<div id="toast" role="status" hidden><span></span><button type="button"></button></div>
+<script src="boot.js"></script>
+<script src="forms.js"></script>
+<script src="web.js"></script>
+<script src="local.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
