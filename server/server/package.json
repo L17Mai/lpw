@@ -1,0 +1,9 @@
+{
+  "name": "lpw-dynamics",
+  "private": true,
+  "type": "module",
+  "description": "The small server of H.U.D.S.O.N. and N.O.R.A., by LPW Dynamics",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": { "bindings": { "AI": { "description": "The AI that answers" }, "DB": { "description": "Counts the free answers of the day. No message is kept." } } }
+}
