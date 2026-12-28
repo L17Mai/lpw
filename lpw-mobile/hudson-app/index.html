@@ -62,6 +62,7 @@
 <symbol id="i-pc" viewBox="0 0 20 20"><path d="M10 3v8M6.500 7.500 10 11l3.500-3.500M4 14v1.500A1.500 1.500 0 0 0 5.500 17h9a1.500 1.500 0 0 0 1.500-1.500V14"/></symbol>
 <symbol id="i-say" viewBox="0 0 20 20"><path d="M4 8v4h2.500L10 15V5L6.500 8zM13 7.500a3.600 3.600 0 0 1 0 5M15 5.300a6.600 6.600 0 0 1 0 9.400"/></symbol>
 <symbol id="i-up" viewBox="0 0 20 20"><path id="thumb" d="M7 9l2.700-5.600c1.300 0 2.100.9 1.900 2.200L11.200 8h4a1.400 1.400 0 0 1 1.400 1.700l-1.100 4.700a1.700 1.700 0 0 1-1.700 1.300H7zM7 9H4v6.700h3"/></symbol>
+<symbol id="i-mic" viewBox="0 0 20 20"><rect x="7.4" y="2.8" width="5.2" height="9" rx="2.600"/><path d="M4.600 9.800a5.400 5.400 0 0 0 10.800 0M10 15.200V17.600"/></symbol>
 <symbol id="i-duo" viewBox="0 0 20 20"><circle cx="7.4" cy="10" r="4.6"/><circle cx="12.6" cy="10" r="4.6"/></symbol>
 <symbol id="i-flag" viewBox="0 0 20 20"><path d="M5 17V4M5 4.500c3-1.500 5 1.500 10 0v7c-5 1.500-7-1.500-10 0"/></symbol>
 <symbol id="i-dn" viewBox="0 0 20 20"><use href="#thumb" transform="rotate(180 10 10)"/></symbol>
@@ -113,8 +114,10 @@
           <button type="button" class="tg" id="web" aria-pressed="false" hidden><svg><use href="#i-web"/></svg><span>Web</span></button>
           <button type="button" class="tg" id="deep" aria-pressed="false"><span>Think longer</span></button>
           <span class="gap"></span>
+          <button type="button" class="ic" id="mic" aria-label="Speak" title="Speak" hidden><svg><use href="#i-mic"/></svg></button>
           <button type="submit" id="go" aria-label="Send"><svg><use href="#i-send"/></svg></button>
         </div>
+        <div id="mbar" hidden><button type="button" class="ic" id="mx" aria-label="Cancel"><svg><use href="#i-x"/></svg></button><canvas id="wave" aria-hidden="true"></canvas><button type="button" id="ml" aria-label="The language you speak">FR</button><button type="button" id="ms" aria-label="Stop, and keep the text"><svg><use href="#i-stop"/></svg></button><button type="button" id="mg" aria-label="Send"><svg><use href="#i-send"/></svg></button></div>
         <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
       </form>
       <button type="button" class="ic" id="pbx" aria-label="Open the whole app" title="Open the whole app"><svg><use href="#i-big"/></svg></button>
@@ -165,6 +168,7 @@
   <aside><header id="s-top"><button type="button" class="ic" id="s-out" aria-label="Close the settings"><svg><use href="#i-back"/></svg></button><h2>Settings</h2></header><label class="find"><svg><use href="#i-find"/></svg><input id="s-find" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off"></label><nav id="s-nav" aria-label="Settings"></nav></aside>
   <section><form method="dialog"><button type="button" class="ic" id="s-back" aria-label="All settings"><svg><use href="#i-back"/></svg></button><h2 id="s-t">Settings</h2><span id="s-tick" role="status"></span><button class="ic" aria-label="Close"><svg><use href="#i-x"/></svg></button></form><div id="s-body"></div><footer id="s-save" hidden><button type="button" class="btn main" id="s-ok">Save</button></footer></section>
 </dialog>
+<dialog id="micok" aria-labelledby="m-t"><form method="dialog"><h2 id="m-t">Speak to H.U.D.S.O.N.</h2><p>Your browser turns your voice into text. In Chrome, the sound goes to Google for that. H.U.D.S.O.N. only gets the words, and no sound is kept here.</p><div class="do"><button class="btn main" value="yes">Use the microphone</button><button class="btn" value="">Not now</button></div></form></dialog>
 <dialog id="unsaved" aria-labelledby="u-t"><form method="dialog"><h2 id="u-t">Save your changes?</h2><p>You changed something on this page and it is not saved yet.</p><div class="do"><button class="btn main" value="save">Save</button><button class="btn" value="drop">Don’t save</button></div></form></dialog>
 <div id="menu" role="menu" hidden></div>
 <div id="boot" aria-hidden="true"><div class="bl0"><svg class="lg0" viewBox="0 -20 216.9 90"></svg><span>Dynamics</span></div></div>

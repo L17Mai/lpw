@@ -8,7 +8,7 @@ try { const u = JSON.parse(localStorage.getItem(root_.dataset.who + ':ui') || '{
 const cs = getComputedStyle(root_), BG = cs.getPropertyValue('--bg').trim() || '#050607', PEN = cs.getPropertyValue('--blue2').trim() || '#8fc6ff'; let okShow, okDone;
 root.BOOT = { show: new Promise(r => okShow = r), done: new Promise(r => okDone = r) };
 const html = document.documentElement, over = () => { html.classList.remove('booting', 'waiting'); b.remove(); okShow(); okDone() };
-let off = 0; try { off = localStorage.getItem(document.documentElement.dataset.who + ':boot') === '0' } catch { }
+let off = 0; try { off = (localStorage.getItem('lpw:boot') ?? localStorage.getItem(document.documentElement.dataset.who + ':boot')) === '0' } catch { }
 if (still || off) { over(); return }
 html.classList.add('booting', 'waiting');
 const bl = b.querySelector('.bl0'), sv = b.querySelector('.lg0'), wd = b.querySelector('.bl0 span'), NS = 'http://www.w3.org/2000/svg', el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e };
