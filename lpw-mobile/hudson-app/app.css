@@ -660,3 +660,12 @@ html,body{overscroll-behavior:none}
   #settings>:is(aside,section){transition:transform .3s var(--drawer),visibility .3s}
 }
 .calm #settings>:is(aside,section){transition:none}
+
+/* ---- Save ---- */
+#s-save{flex:none;padding:12px 28px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}#s-save[hidden]{display:none}
+#s-ok,.svp .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:132px;min-height:44px;font-size:15.5px;font-weight:600}
+:is(#s-ok,.svp .btn):disabled{background:var(--lift2);color:var(--soft);opacity:1;cursor:default}:is(#s-ok,.svp .btn) svg{width:18px;height:18px;color:var(--blue)}
+.svp{padding-top:12px}
+#s-tick{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);opacity:0;transition:opacity .2s}#s-tick.on{opacity:1}#s-tick svg{width:16px;height:16px;color:var(--blue)}
+#unsaved{width:min(400px,calc(100vw - 24px))}#unsaved form{display:grid;gap:14px;padding:26px 24px 22px}#unsaved h2{font:600 21px/1.25 var(--wide)}#unsaved p{color:var(--soft);font-size:15px;line-height:1.5}#unsaved .do{display:flex;gap:8px;padding-top:4px}#unsaved .btn{min-height:46px;flex:1}
+@media(max-width:760px){#s-save{padding:10px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg)}#s-ok{width:100%;min-height:50px;font-size:16.5px}#s-tick{padding-right:4px}}

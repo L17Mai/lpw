@@ -575,7 +575,7 @@ async function desk() {
 
 
 /* ---------- the house around the chat: menus, pages, settings ---------- */
-const VERSION = '4.2';
+const VERSION = '4.3';
 const touch = matchMedia('(hover:none) and (pointer:coarse)');
 const menu = $('#menu'), page$ = $('#page'), dlg = $('#settings'), find$ = $('#search');
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -819,6 +819,7 @@ const FAQ = [
   ['Can I get a deleted chat back?', 'Only with Undo, during the few seconds after you delete it. Then it is gone for good.']
 ];
 const NEWS = [
+  ['Version 4.3', '28 December 2026', [`A Save button in Profile, in Your ${WHO.name} and in each project. It says Saved once it is written`, 'Leaving with something not saved asks you first', 'On the other pages a choice works at once, and a small word says that it is saved']],
   ['Version 4.2', '28 December 2026', ['The settings are one list, and each point opens as a page of its own', `About says what the letters of ${WHO.NAME} stand for, and which version runs`]],
   ['Version 4.1', '28 December 2026', ['Slide your thumb to the right: your chats open, and follow the finger. Slide back to close them', 'The buttons of the phone stay at the bottom, and the back arrow closes what is open before it leaves the app', 'The message and the four icons take less room', 'Think longer is much faster when something has to be looked up']],
   ['Version 4', '28 December 2026', [`${WHO.name} searches the web and YouTube by ${WHO.him}self, up to three times for one answer`, 'A flag under each answer, to report it', 'Your agreement is asked before the first message, and there is a privacy page', 'Settings, Privacy: delete everything on this phone']],
@@ -885,7 +886,6 @@ $('#s-find').addEventListener('input', () => { const w = flat($('#s-find').value
 dlg.addEventListener('change', (e) => { const el = e.target, k = el.dataset.set; if (!k) return; let v = el.value; if (k === 'brain') { dlg.close(); return self.BRAIN.use(v) } if (['ui.zoom', 'rest', 'tint', 'rate'].includes(k)) v = +v; if (typeof v === 'string' && el.type !== 'radio') v = v.trim(); put(k, v); if (k === 'qkey') quickSet(S.set.bar !== false, true); if (k === 'snd' && v) ding(v, 1); if (['ui.accent', 'full', 'work', 'tint'].includes(k)) setTimeout(() => { if (!dlg.open) return; const f = document.activeElement?.dataset.set, x = document.activeElement?.value; sets(open_set); const n = f && $(`#s-body [data-set="${f}"]${document.activeElement?.type === 'radio' ? `[value="${x}"]` : ''}`); n?.focus() }) });
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close() });
 // what is still being typed counts too when the window closes
-dlg.addEventListener('close', () => { $$('#s-body :is(input[type=text],textarea)').forEach((el) => { const k = el.dataset.set; if (k && el.value.trim() !== S.set[k]) put(k, el.value.trim()) }) });
 
 /* ---- on the phone: no bar of Claude from the first tap, as in Master Terminal ---- */
 if (touch.matches && document.fullscreenEnabled) {
@@ -1037,7 +1037,7 @@ const FOUNDER = 'a6a70781d059d7e63c0e75b0821030df64ae79ac92dc52389cf1df679324d4f
 async function founder_() {
   if (!S.set.guest || S.set.g !== 'm' || !self.crypto?.subtle) return false; const E = new TextEncoder(), n = S.set.name.trim().toLowerCase(); if (!n) return false;
   const k = await crypto.subtle.importKey('raw', E.encode(n), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: E.encode('LPW Dynamics'), iterations: 310000 }, k, 256);
-  if ([...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('') !== FOUNDER) return false;
+  if ([...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('') !== FOUNDER || !S.set.guest) return false;
   Object.assign(S.set, { guest: false, name: 'Sir', g: 'm' }); keep('set', 'main'); greet(); me_(); if (dlg.open) sets(open_set); toast('Welcome back, Sir. Founder plan'); return true;
 }
 const put0 = put; put = (k, v) => { put0(k, v); if (k === 'name' || k === 'g') founder_().catch((e) => console.warn(e)) };
@@ -1071,11 +1071,62 @@ settings = (k) => {
   shut(); if (find$.open) find$.close(); $('#s-find').value = ''; if (k) into(k); else { dlg.classList.add('root'); open_set = 'me'; list_(); } if (!dlg.open) { dlg.showModal(); $(k ? '#s-back' : '#s-out').focus({ preventScroll: true }) } if (!k) $('#settings>aside').scrollTop = 0;
 };
 ACT.go = (v) => phone.matches ? into(v) : sets(v);
-$('#s-out').onclick = () => dlg.close(); $('#s-back').onclick = outof;
+$('#s-out').onclick = () => dlg.close(); $('#s-back').onclick = () => guard_(outof);
 // the back arrow of the phone: from a point to the list, then out of the settings
-dlg.addEventListener('cancel', (e) => { if (e.target === dlg && phone.matches && !root_()) { e.preventDefault(); outof() } });
-phone.addEventListener('change', () => { if (dlg.open) { const k = open_set || 'me'; dlg.classList.remove('root'); $('#s-find').value = ''; open_set = ''; sets(k) } });
+dlg.addEventListener('cancel', (e) => { if (e.target === dlg && phone.matches && !root_()) { e.preventDefault(); guard_(outof) } });
+phone.addEventListener('change', () => { if (dlg.open) { const k = open_set || 'me', D = changed_().length ? read_() : null; dlg.classList.remove('root'); $('#s-find').value = ''; open_set = ''; sets(k); if (D) { give_(D); bar_() } } });
 addEventListener('lim', () => { if (dlg.open && phone.matches) { const e = $('#s-nav [data-v=use]'); if (e) e.outerHTML = line_('go', 'use', 'use', SETS.use[0], ring_()) } });
+
+/* ---------- Save: on the pages about the person, nothing is kept before the button. It says "Saved" only once it is really written ---------- */
+const FORMS = ['me', 'mind'], bar$ = $('#s-save'), ok$ = $('#s-ok'), ask$ = $('#unsaved'); let BASE = {}, saving = 0, tickT = 0;
+const form_ = () => FORMS.includes(open_set) && !root_();
+const read_ = () => { const R = {}; $$('#s-body [data-set]').forEach((e) => { const k = e.dataset.set; if (e.type === 'radio' && !e.checked) return; R[k] = k === 'tint' || k === 'rate' ? +e.value : e.type === 'radio' ? e.value : e.value.trim() }); return R };
+const give_ = (D) => $$('#s-body [data-set]').forEach((e) => { const k = e.dataset.set; if (!(k in D)) return; if (e.type === 'radio') e.checked = e.value === String(D[k]); else e.value = D[k] });
+const changed_ = () => { if (!form_()) return []; const A = read_(); return Object.keys(A).filter((k) => A[k] !== BASE[k]) };
+const bar_ = () => { bar$.hidden = !form_(); if (bar$.hidden) return; const n = changed_().length; ok$.disabled = !n || saving; ok$.innerHTML = saving ? 'Saving…' : n ? 'Save' : ic('ok') + 'Saved' };
+// waits for the write, then reads it back
+async function kept_(job, path, now) {
+  for (let i = 0; i < 80 && (DB.queue.has(job) || DB.busy.has(job)); i++) await new Promise((r) => setTimeout(r, 40));
+  try { const d = DB.db && await DB.db.doc(DB.root + '/' + ME + '/' + path).get(); return !!d?.exists && JSON.stringify(d.data()) === JSON.stringify(JSON.parse(JSON.stringify(now()))) } catch { return false }
+}
+const setKept = () => kept_('set/main', 'settings/main', () => S.set);
+async function save_() {
+  const C = changed_(), A = read_(), old = BASE; if (!C.length) return true; if (saving) return false;
+  saving = 1; bar_(); C.forEach((k) => put0(k, A[k])); BASE = A;
+  if (C.includes('name') || C.includes('g')) await founder_().catch((e) => console.warn(e));
+  const good = await setKept(); saving = 0;
+  if (good) { if (dlg.open && form_()) sets(open_set); bar_(); return true }
+  BASE = old; bar_(); if (!dlg.open) dlg.showModal(); toast('This could not be saved. Try again'); return false;
+}
+function ask_(go) {
+  if (ask$.open) return; ask$.returnValue = '';
+  ask$.addEventListener('close', async () => {
+    const r = ask$.returnValue; if (r === 'save') { if (await save_()) go?.() } else if (r === 'drop') { BASE = read_(); go?.() } else if (!dlg.open) dlg.showModal();   // the back arrow: stay where he was, with what he wrote
+  }, { once: true });
+  ask$.showModal();
+}
+function guard_(go) { changed_().length ? ask_(go) : go() }
+const sets1 = sets;
+sets = (k) => {
+  const D = changed_().length ? read_() : null; if (D && k !== open_set) return ask_(() => sets(k));
+  sets1(k); if (root_()) return; BASE = read_(); if (D) give_(D); bar_();
+};
+ok$.onclick = () => save_();
+dlg.addEventListener('change', (e) => { if (e.target.dataset?.set && form_()) { e.stopPropagation(); bar_() } }, true);
+dlg.addEventListener('input', () => form_() && bar_());
+dlg.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && form_() && e.target.matches('#s-body input[type=text]')) { e.preventDefault(); save_() } });
+dlg.addEventListener('close', () => { if (changed_().length) ask_() });
+// everywhere else a choice works at once: a small word at the top says that it is kept
+const put1 = put;
+put = (k, v) => { put1(k, v); if (dlg.open && !root_() && !form_()) setKept().then((good) => { const e = $('#s-tick'); e.innerHTML = good ? ic('ok') + 'Saved' : 'Not saved'; e.classList.add('on'); clearTimeout(tickT); tickT = setTimeout(() => e.classList.remove('on'), 2200) }) };
+// a project: what is written is never lost, and the button says that it is there
+const proj0 = PAGES.proj;
+PAGES.proj = (i) => proj0(i).replace('</textarea></label>', `</textarea></label><div class="svp"><button type="button" class="btn main" data-a="saveproj" data-v="${esc(i)}" disabled>${ic('ok')}Saved</button></div>`);
+page$.addEventListener('input', (e) => { const b = e.target.dataset?.pf && $('[data-a=saveproj]', page$); if (b) { b.disabled = false; b.textContent = 'Save' } });
+ACT.saveproj = async (i, b) => { clearTimeout(p_); document.activeElement?.blur(); b.disabled = true; b.textContent = 'Saving…'; keep('proj', i); const good = await kept_('proj/' + i, 'projects/' + i, () => S.projs.get(i)); b.disabled = good; b.innerHTML = good ? ic('ok') + 'Saved' : 'Save'; if (good) list(); else toast('This could not be saved. Try again') };
+// a message must be seen above an open window too
+const toast0 = toast; toast = (...a) => { const w = $$('dialog[open]').at(-1) || body, t = $('#toast'); if (t.parentElement !== w) w.append(t); toast0(...a) };
+$$('dialog').forEach((d) => d.addEventListener('close', () => { const t = $('#toast'); if (t.parentElement === d) body.append(t) }));
 
 /* ---------- on the phone: the thumb opens the chats. A slide to the right from anywhere on the page, and everything follows the finger ---------- */
 {
