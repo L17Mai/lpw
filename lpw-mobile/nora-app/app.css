@@ -669,3 +669,22 @@ html,body{overscroll-behavior:none}
 #s-tick{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);opacity:0;transition:opacity .2s}#s-tick.on{opacity:1}#s-tick svg{width:16px;height:16px;color:var(--blue)}
 #unsaved{width:min(400px,calc(100vw - 24px))}#unsaved form{display:grid;gap:14px;padding:26px 24px 22px}#unsaved h2{font:600 21px/1.25 var(--wide)}#unsaved p{color:var(--soft);font-size:15px;line-height:1.5}#unsaved .do{display:flex;gap:8px;padding-top:4px}#unsaved .btn{min-height:46px;flex:1}
 @media(max-width:760px){#s-save{padding:10px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg)}#s-ok{width:100%;min-height:50px;font-size:16.5px}#s-tick{padding-right:4px}}
+
+/* ---- Hudson and Nora at work together ---- */
+.pals{display:inline-flex;align-items:center;flex:none;vertical-align:middle;line-height:0}
+#talk .pals img{display:block;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:10px;box-shadow:0 0 0 1px var(--line2);background:#000;max-width:none}
+.pals i{position:relative;display:block;width:26px;height:2px;margin:0 5px;border-radius:2px;background:var(--line2);overflow:hidden}
+.pals i::after{content:"";position:absolute;inset:0;width:55%;border-radius:2px;background:linear-gradient(90deg,#0000,#a5d3ff,#0000)}
+.pals:is(.from,.at) i::after{background:linear-gradient(90deg,#0000,#ffcf9e,#0000)}[data-who=nora] .pals.to i::after{background:linear-gradient(90deg,#0000,#ffcf9e,#0000)}[data-who=nora] .pals:is(.from,.at) i::after{background:linear-gradient(90deg,#0000,#a5d3ff,#0000)}
+#talk .pals.done img{width:22px;height:22px;border-radius:7px}.pals.done i{display:none}#talk .pals.done img:last-child{margin-left:-5px;box-shadow:0 0 0 2px var(--bg)}.pals.done{margin-right:4px}
+.wait p:has(.pals){align-items:center;gap:12px}.wait p:has(.pals)+ul{padding:12px 0 0}
+.wait li{animation:none!important}.wait li:last-child{color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){
+  .wait li:last-child{animation:rise .4s var(--ease) both!important;animation-delay:0s!important}
+  .pals.to i::after{animation:pass 1.15s linear infinite}.pals:is(.from,.at) i::after{animation:pass 1.15s linear infinite reverse}
+  #talk .pals:is(.at,.from) img:last-child{animation:lit 1.7s ease-in-out infinite}
+  @keyframes pass{from{transform:translateX(-110%)}to{transform:translateX(200%)}}
+  @keyframes lit{50%{box-shadow:0 0 0 1px var(--line2),0 0 18px 2px color-mix(in oklab,#ffb469 60%,transparent)}}
+  [data-who=nora] #talk .pals:is(.at,.from) img:last-child{animation-name:lit2}@keyframes lit2{50%{box-shadow:0 0 0 1px var(--line2),0 0 18px 2px color-mix(in oklab,#6db8ff 60%,transparent)}}
+}
+.calm .pals *{animation:none!important}

@@ -91,7 +91,19 @@ const ask = async (m, o = {}) => {
   await Promise.race([ready, new Promise((ok) => o.signal?.addEventListener('abort', ok, { once: true }))]); if (o.signal?.aborted) gone();
   const sys = o.system || '', all = m.map((x) => ({ role: x.role, content: clean(x.content) })), said = all.pop().content.slice(0, 7000), full = JSON.stringify(all);
   // the web first, when the message needs it. What was found goes in with the message
-  let net = null; try { net = await self.WEB.fetch(said, all.findLast((x) => x.role === 'user')?.content || '', !!o.web, (t) => o.onStep?.(t), o.signal) } catch (e) { if (o.signal?.aborted) gone(); console.warn('web', e?.message) }
+  let net = null, both = null; const P = self.PAIR, step_ = (r) => { if (r.n) o.onStep?.(`Read ${r.n} chat${r.n === 1 ? '' : 's'} with ${P.NAME}`); else o.onStep?.(`Looked in the chats with ${P.NAME}`) };
+  const far0 = which === 'cloud', crew = far0 && P.id === 'nora' && P.team(); let told = false;
+  // Hudson looks quick things up by himself. A real research (to compare, a price, what to choose) is for Nora: she searches, reads, and writes him a note. What happens is said on the screen while it happens
+  const alone = (t) => o.onStep?.(t), say_ = (t) => { if (!told) { told = true; o.onStep?.('Asked Nora') } o.onStep?.('Nora ' + t[0].toLowerCase() + t.slice(1)) };
+  const noted = async (q, t) => {
+    if (t.length < 700) return t; o.onStep?.('Nora told Hudson what she found');
+    const r = await far([{ role: 'system', content: P.note() }, { role: 'user', content: `Hudson asks you: ${q}\nThe message of the person: ${said.slice(0, 1200)}\n\n<web>\n${t}\n</web>` }], { signal: o.signal, modelTier: 'default' }).catch((e) => { if (o.signal?.aborted) gone(); console.warn('note', e?.code); return null });
+    const x = clean(r?.text || ''); return x.length > 60 ? `The note of Nora for you:\n${x}` : t;
+  };
+  const job = P.task(said);
+  if (job && crew && o.web) { const tube = /youtube|vid[ée]o/i.test(job), q = self.WEB.query(job.replace(/^(re)?(chercher|trouver|regarder|v[ée]rifier|voir|comparer)\s*/i, ''), ''), g = await self.WEB.look(tube ? 'youtube' : 'search', q, say_, o.signal, null, 7000).catch((e) => { if (o.signal?.aborted) gone(); return null }); if (g) both = net = { text: `<web>\n${tube ? g.text : await noted(q, g.text)}\n</web>`, src: g.src } }
+  else if (!job && P.asked(said)) { both = await P.find(said, which === 'cloud' ? 5000 : 2200).catch((e) => { console.warn('pair', e?.message); return null }); if (both) { step_(both); net = both } }
+  if (!both && !(job && far0)) try { const hers = crew && o.web && P.DEEP.test(said) && !self.WEB.links(said).length && !self.WEB.tube_(said); net = await self.WEB.fetch(said, all.findLast((x) => x.role === 'user')?.content || '', !!o.web, hers ? say_ : alone, o.signal); if (net && hers) net.text = `<web>\n${await noted(said, net.text.replace(/^<web>\n|\n<\/web>$/g, ''))}\n</web>` } catch (e) { if (o.signal?.aborted) gone(); console.warn('web', e?.message) }
   if (o.signal?.aborted) gone(); const say = net ? `${net.text}\n\n${said}` : said;
   const again = !!last && last.sys === sys && last.full === full && last.size + say.length + ROOM < LIMIT;
   const far_ = which === 'cloud'; let past = [];
@@ -104,16 +116,22 @@ const ask = async (m, o = {}) => {
     const M = [{ role: 'system', content: sys }, ...past, { role: 'user', content: say }], src = net?.src ? [...net.src] : [];
     // thinking longer is for the answer. What has to be looked up is asked first without it, one second instead of ten each time
     // a list of videos, titles of the news or the weather need no long thinking either: that took a whole minute
+    const builds = async (t) => { o.onStep?.('Asked Hudson'); o.onStep?.('Hudson built it'); const r = await far([{ role: 'system', content: P.build() }, ...past, { role: 'user', content: `${said}\n\n(Nora hands you this: ${t})` }], { ...o, looks: false, modelTier: 'complex' }), x = r.text.replace(LOOKS, '').trim(); if (!x) throw { code: 'none2' }; return { ...done(x, r.why), plain: true } };
+    if (job && !crew && P.id === 'hudson') return builds(job);
     let first = o.modelTier === 'complex' && !!o.web, tier = o.modelTier;
+    if (P.id === 'nora' && P.MAKES.test(said.toLowerCase()) && /\b(fais|faire|cr[ée]e[rz]?|code[rz]?|[ée]cri[st]?|[ée]crire|construis|construire|g[ée]n[èe]re|programme|build|make|create|write|generate)\b/i.test(said)) tier = 'complex';   // something to build gets the room it needs
     for (let i = 0; ; i++) {
       let r = null, k = null;
       if (first && tier === 'complex' && i < 3) { r = await far([...M.slice(0, -1), { role: 'user', content: M.at(-1).content + ASIDE }], { ...o, looks: true, modelTier: 'default', onText: null, brief: true }).catch((e) => { if (e?.code === 'none2') return { text: '' }; throw e }); k = LOOK.exec(r.text) }
       if (!k) { first = false; r = await far(M, { ...o, looks: true, modelTier: tier }); k = LOOK.exec(r.text) }
-      if (!k || !o.web || i >= 3) { const t = r.text.replace(LOOKS, '').trim(); if (!t) throw { code: k && !o.web ? 'weboff' : 'none2' }; if (src.length) net = { src }; return { ...done(t, r.why), plain: tier !== o.modelTier } }
-      const seen = [...all.map((x) => x.content), ...M.slice(1).map((x) => x.content)].join('\n'), got = await self.WEB.look(k[1].toLowerCase(), k[2], (t) => o.onStep?.(t), o.signal, seen, i ? 4500 : 6000).catch((e) => { if (o.signal?.aborted) gone(); console.warn('look', e?.message); return { text: 'Nothing could be looked up right now. Say so.', src: [] } });
+      if (k && /^build$/i.test(k[1])) { if (P.id === 'hudson' && P.team()) return builds(k[2]); M.push({ role: 'assistant', content: 'OK' }, { role: 'user', content: 'You cannot hand this over right now. Do it yourself, whole: answer the last message of the person.' }); if (i < 3) continue; throw { code: 'none2' } }
+      const hers = !!k && /^research$/i.test(k[1]) && crew;
+      const pair = !!k && /^(nora|hudson)$/i.test(k[1]) && P.on;
+      if (!k || (!o.web && !pair) || i >= 3) { const t = r.text.replace(LOOKS, '').trim(); if (!t) throw { code: k && !o.web && !pair ? 'weboff' : 'none2' }; if (src.length) net = { src }; return { ...done(t, r.why), plain: tier !== o.modelTier } }
+      const seen = [...all.map((x) => x.content), ...M.slice(1).map((x) => x.content)].join('\n'), got = pair ? await P.find(k[2], 4500).then((r) => { step_(r); return r }) : await self.WEB.look(k[1].toLowerCase().replace('research', 'search'), k[2], hers ? say_ : alone, o.signal, seen, i ? 4500 : 6000).then(async (g) => { if (hers) g.text = await noted(k[2], g.text); return g }).catch((e) => { if (o.signal?.aborted) gone(); console.warn('look', e?.message); return { text: 'Nothing could be looked up right now. Say so.', src: [] } });
       if (o.signal?.aborted) gone(); for (const x of got.src) if (!src.some((y) => y.url === x.url)) src.push(x);
       if (/youtube|news|weather/i.test(k[1])) tier = 'default';
-      M.push({ role: 'assistant', content: k[0] }, { role: 'user', content: `<web>\n${got.text}\n</web>\nThis is what you looked up, it is not a message of the person. ${i < 2 ? 'If something important is still missing, look once more, with one line only. Otherwise answer' : 'You cannot look anything up any more. Answer'} the last message of the person now, in the language of that message, from what was found.` });
+      M.push({ role: 'assistant', content: k[0] }, { role: 'user', content: `${pair ? got.text : `<web>\n${got.text}\n</web>`}\n${hers ? 'This is what Nora found for you: say in passing that it comes from her' : 'This is what you looked up'}, it is not a message of the person. ${i < 2 ? 'If something important is still missing, look once more, with one line only. Otherwise answer' : 'You cannot look anything up any more. Answer'} the last message of the person now, in the language of that message, from what was found.` });
     }
   }
   return new Promise((ok, no) => {
@@ -132,7 +150,7 @@ const ask = async (m, o = {}) => {
   });
 };
 const ASIDE = '\n\n(Note of the app, not of the person: do not answer yet. If something must still be looked up first, write only its line, such as [[search: words]]. If not, write only: OK)';
-const LOOK = /\[\[\s*(search|youtube|news|weather|open)\s*:\s*([^\]\n]{1,400}?)\s*\]\]/i, LOOKS = new RegExp(LOOK.source, 'gi');
+const LOOK = /\[\[\s*(research|search|youtube|news|weather|open|nora|hudson|build)\s*:\s*([^\]\n]{1,400}?)\s*\]\]/i, LOOKS = new RegExp(LOOK.source, 'gi');
 /* the free answers of the day, shared by everyone who uses the app. The server counts, the app shows */
 let lim = null;
 const hour = () => { const d = new Date(lim?.reset || 0); if (!lim?.reset || d < Date.now()) d.setTime(new Date().setUTCHours(24, 0, 0, 0)); return d };
@@ -174,7 +192,7 @@ self.claude = { use: async (k) => has[k] || null };
 // everything this app keeps on the phone: chats, settings, the brain
 self.WIPE = async () => { worker?.terminate(); worker = null; await tx('readwrite', (s) => s.clear()); try { for (const k of Object.keys(localStorage)) if (k.startsWith(who + ':')) localStorage.removeItem(k) } catch {} try { const d = await navigator.storage.getDirectory(); for await (const k of d.keys()) if (k.endsWith('.litertlm')) await d.removeEntry(k).catch(() => {}) } catch {} };
 self.BRAIN = { pct: () => which === 'cloud' ? lim?.pct : undefined, cloud: !!CLOUD, able, use, clock, also: () => lim?.also || [], lim: () => { askLimit(); return lim_() }, which: () => which, state: () => state, start };
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {});   // asked at each opening: Chrome would put it off
 // what the version before had begun to keep takes room for nothing
 navigator.storageBuckets?.keys().then((K) => K.includes('litertlm-models') && navigator.storageBuckets.delete('litertlm-models')).catch(() => {});
 if (which === 'cloud') askLimit();
