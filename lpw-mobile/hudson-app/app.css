@@ -568,3 +568,16 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .lim strong{font:500 34px/1 var(--wide);font-variant-numeric:tabular-nums}
 .lim .run{height:8px;border-radius:8px;background:var(--line2);overflow:hidden}.lim .run i{display:block;height:100%;min-width:3px;border-radius:8px;background:var(--blue)}.lim .run i.hot{background:#ffb454}
 .lim p{font-size:15px;line-height:1.5}.lim p.soft{font-size:13.5px}
+
+/* ---- the agreement and the report ---- */
+.terms{list-style:none;padding:0;margin:0;display:grid;gap:11px;font-size:15px;line-height:1.5;color:var(--soft)}.terms b{color:var(--ink);font-weight:600}
+#okay,#report{width:min(440px,calc(100vw - 24px))}#okay form,#report form{display:grid;gap:18px;padding:28px 26px 24px}
+:is(#okay,#report) h2{font:600 22px/1.25 var(--wide)}:is(#okay,#report) p{color:var(--soft);font-size:15px;line-height:1.5}
+:is(#okay,#report,#welcome,#s-body) a{color:var(--blue2);text-decoration:underline;text-underline-offset:3px}#welcome .priv{margin-top:0;font-size:15px}
+#s-body a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+:is(#okay,#report) .do{display:flex;gap:8px}:is(#okay,#report) .do .btn{min-height:46px;flex:1}
+#report fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:2px}#report legend{position:absolute;opacity:0;pointer-events:none}
+#report fieldset label{display:flex;align-items:center;gap:12px;min-height:42px;font-size:16px;cursor:pointer}#report fieldset input{appearance:none;flex:none;width:20px;height:20px;margin:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--faint)}#report fieldset input:checked{box-shadow:inset 0 0 0 6px var(--blue)}#report fieldset input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.acts [data-do=report][aria-pressed=true]{color:#ffb454}.acts [data-do=report][aria-pressed=true] svg{fill:currentColor}
+:is(#okay,#report,#welcome)[open]{max-height:calc(100dvh - 24px);overflow:auto}
+@media(max-width:760px){.a>.acts button{flex:none}.a>.acts time{min-width:0;overflow:hidden;text-overflow:ellipsis}}

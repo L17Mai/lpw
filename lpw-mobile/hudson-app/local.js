@@ -99,7 +99,17 @@ const ask = async (m, o = {}) => {
   const size = again ? last.size : sys.length + past.reduce((a, x) => a + x.content.length, 0), i = ++n; last = null;
   // a small model can forget the line that saves something: when it was plainly asked for, it is saved anyway
   const done = (t, why) => { const k = KEEP.exec(said); if (o.memory && k && !/\[\[\s*remember/i.test(t)) t += `\n[[remember: ${k[1].replace(/[[\]]/g, '')}]]`; return { text: t, truncated: why === 'max_tokens' || why === 'length', ...(net?.src.length ? { sources: net.src } : {}) } };
-  if (far_) { const r = await far([{ role: 'system', content: sys }, ...past, { role: 'user', content: say }], o); return done(r.text, r.why) }
+  if (far_) {
+    // he looks things up by himself: he writes one line such as [[search: words]], the app does it, and he goes on with what was found. Three times at most
+    const M = [{ role: 'system', content: sys }, ...past, { role: 'user', content: say }], src = net?.src ? [...net.src] : [];
+    for (let i = 0; ; i++) {
+      const r = await far(M, { ...o, looks: true }), k = LOOK.exec(r.text);
+      if (!k || !o.web || i >= 3) { const t = r.text.replace(LOOKS, '').trim(); if (!t) throw { code: k && !o.web ? 'weboff' : 'none2' }; if (src.length) net = { src }; return done(t, r.why) }
+      const seen = [...all.map((x) => x.content), ...M.slice(1).map((x) => x.content)].join('\n'), got = await self.WEB.look(k[1].toLowerCase(), k[2], (t) => o.onStep?.(t), o.signal, seen, i ? 4500 : 6000).catch((e) => { if (o.signal?.aborted) gone(); console.warn('look', e?.message); return { text: 'Nothing could be looked up right now. Say so.', src: [] } });
+      if (o.signal?.aborted) gone(); for (const x of got.src) if (!src.some((y) => y.url === x.url)) src.push(x);
+      M.push({ role: 'assistant', content: k[0] }, { role: 'user', content: `<web>\n${got.text}\n</web>\nThis is what you looked up, it is not a message of the person. ${i < 2 ? 'If something important is still missing, look once more, with one line only. Otherwise answer' : 'You cannot look anything up any more. Answer'} the last message of the person now, in the language of that message, from what was found.` });
+    }
+  }
   return new Promise((ok, no) => {
     const stop = () => { worker?.postMessage({ t: 'stop' }); jobs.delete(i); no({ code: 'cancelled', text: out }) };
     o.signal?.addEventListener('abort', stop, { once: true });
@@ -115,6 +125,7 @@ const ask = async (m, o = {}) => {
     worker.postMessage({ t: 'ask', id: i, sys, past, say, again, deep: o.modelTier === 'complex' });
   });
 };
+const LOOK = /\[\[\s*(search|youtube|news|weather|open)\s*:\s*([^\]\n]{1,400}?)\s*\]\]/i, LOOKS = new RegExp(LOOK.source, 'gi');
 /* the free answers of the day, shared by everyone who uses the app. The server counts, the app shows */
 let lim = null;
 const hour = () => { const d = new Date(lim?.reset || 0); if (!lim?.reset || d < Date.now()) d.setTime(new Date().setUTCHours(24, 0, 0, 0)); return d };
@@ -137,7 +148,8 @@ async function far(messages, o) {
         if (!l.startsWith('data:')) continue; const x = l.slice(5).trim(); if (!x || x === '[DONE]') continue;
         let j; try { j = JSON.parse(x) } catch { continue }
         if (j.lpw) { heard(j.lpw); continue } const k = j.choices?.[0], s = k?.delta?.content ?? j.response ?? ''; if (k?.finish_reason) why = k.finish_reason;
-        if (s) { out += s; o.onText?.({ text: out, delta: s }) }
+        // a line that asks for a search is not shown, and nothing after it is waited for
+        if (s) { out += s; if (o.looks && LOOK.test(out)) { rd.cancel().catch(() => {}); return { text: out.trim(), why } } if (!o.looks || !/^\s*\[(\[[^\]]*)?$/.test(out)) o.onText?.({ text: out, delta: s }) }
       }
       if (done) break;
     }
@@ -151,6 +163,8 @@ ask.limits = async () => ({ images: false, webSearch: true });
 const downloads = { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) } };
 const has = { user: { id: async () => 'me' }, db, sample: ask, downloads };
 self.claude = { use: async (k) => has[k] || null };
+// everything this app keeps on the phone: chats, settings, the brain
+self.WIPE = async () => { worker?.terminate(); worker = null; await tx('readwrite', (s) => s.clear()); try { for (const k of Object.keys(localStorage)) if (k.startsWith(who + ':')) localStorage.removeItem(k) } catch {} try { const d = await navigator.storage.getDirectory(); for await (const k of d.keys()) if (k.endsWith('.litertlm')) await d.removeEntry(k).catch(() => {}) } catch {} };
 self.BRAIN = { cloud: !!CLOUD, able, use, clock, also: () => lim?.also || [], lim: () => { askLimit(); return lim_() }, which: () => which, state: () => state, start };
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // what the version before had begun to keep takes room for nothing
