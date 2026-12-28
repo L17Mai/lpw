@@ -399,7 +399,7 @@ sc.addEventListener('wheel', (e) => { if (e.deltaY < 0) follow = false }, { pass
 function down(soft) { sc.scrollTo({ top: sc.scrollHeight, behavior: soft && !calm.matches ? 'smooth' : 'auto' }) }
 sc.addEventListener('scroll', () => { if (near() && !S.ctl) follow = true; $('#bottom').hidden = body.classList.contains('new') || near() }, { passive: true });
 $('#bottom').onclick = () => { follow = true; down(1) };
-function state(t) { $('#state').textContent = t || (ear ? 'Listening' : S.ctl ? word() : S.chats.get(S.on)?.priv ? 'Private chat, nothing is kept' : 'Ready') }
+function state(t) { $('#state').textContent = t || (ear ? ear.stop ? 'Writing' : 'Listening' : S.ctl ? word() : S.chats.get(S.on)?.priv ? 'Private chat, nothing is kept' : 'Ready') }
 function fresh(on, a = cv.getBoundingClientRect()) { body.classList.toggle('new', !!on); seat(a); if (on) { greet(); $('#bottom').hidden = true } }
 function greet() {
   const h = new Date().getHours(), n = S.set.name.trim(), late = quiet();
@@ -577,7 +577,7 @@ async function desk() {
 
 
 /* ---------- the house around the chat: menus, pages, settings ---------- */
-const VERSION = '4.5';
+const VERSION = '4.6';
 const touch = matchMedia('(hover:none) and (pointer:coarse)');
 const menu = $('#menu'), page$ = $('#page'), dlg = $('#settings'), find$ = $('#search');
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -821,6 +821,7 @@ const FAQ = [
   ['Can I get a deleted chat back?', 'Only with Undo, during the few seconds after you delete it. Then it is gone for good.']
 ];
 const NEWS = [
+  ['Version 4.6', '28 December 2026', ['The microphone finds the language by itself, also when you mix two in one sentence', 'The voice lines glide at the speed of the screen, and follow your real voice on the phone too']],
   ['Version 4.5', '28 December 2026', ['The microphone: speak, and your words are written while the lines move', `${WHO.name} keeps by ${WHO.him}self what matters about you, reads your older chats again, and does not lose the start of a long one`, `Say “work without ${WHO.other}”, and ${WHO.he} does everything alone in that chat`, 'Settings, Appearance: the opening of LPW Dynamics can be turned off, for both apps', 'Settings, Privacy: a copy of your chats can be brought back']],
   ['Version 4.4', '28 December 2026', ['Hudson and Nora work together: Hudson plans and builds, Nora does the research, and you see it while it happens', `They know each other on this phone too: ask one what you did with the other`, 'The answer says which chat it comes from, and a tap opens it', 'One profile for both. Save it in one, the other has it too', 'Settings, Hudson and Nora: one switch stops it both ways']],
   ['Version 4.3', '28 December 2026', [`A Save button in Profile, in Your ${WHO.name} and in each project. It says Saved once it is written`, 'Leaving with something not saved asks you first', 'On the other pages a choice works at once, and a small word says that it is saved']],
@@ -865,7 +866,7 @@ let SETS_info; const SETS = {
   look: ['Appearance', 'eye', () => { const u = ui(); return fld('Theme', '', seg('ui.theme', u.theme, [['dark', 'Black'], ['dim', 'Dark grey'], ['light', 'Light'], ['system', phone.matches ? 'Phone' : 'Computer']])) + fld('Opening of LPW Dynamics', `The animation at the start. Off: ${WHO.name} opens at once, and ${WHO.other} too.`, sw('ui.boot', u.boot, 'Opening animation')) + fld('Colour', 'Links, buttons and marks.', swatches('ui.accent', u.accent, [['', `${WHO.name}`, ME === 'nora' ? '#f0a356' : '#4aa3ff'], ...(ME === 'nora' ? [['blue', 'Blue', '#4aa3ff']] : [['gold', 'Gold', '#f0a356']]), ['green', 'Green', '#4cc38a'], ['violet', 'Violet', '#a68bff'], ['rose', 'Rose', '#ff7fa6'], ['white', 'White', '#dfe6ea']])) + (u.accent ? fld(`${WHO.form} takes this colour too`, '', sw('ui.tintform', u.tintform, `${WHO.form} takes this colour`)) : '') + fld('Font', '', selc('ui.font', u.font, [['onest', 'Onest'], ['wide', 'Mona Wide'], ['system', 'Font of the device'], ['serif', 'With serifs'], ['read', 'Easy to read'], ['mono', 'Typewriter']], 'Font')) + fld('Text size', 'In the chat.', seg('ui.size', u.size, [['s', 'Small'], ['m', 'Normal'], ['l', 'Large'], ['xl', 'Very large']])) + fld('Width of the chat', '', seg('ui.col', u.col, [['s', 'Narrow'], ['m', 'Normal'], ['l', 'Wide']])) + fld('Your messages', '', seg('ui.mine', u.mine, [['grey', 'Grey'], ['colour', 'In colour'], ['plain', 'No bubble']])) + `<h3>${WHO.form}</h3>` + fld('Size in the chat', '', seg('ui.form', u.form, [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']])) + fld('Movement', '', seg('ui.move', u.move, [['calm', 'Calm'], ['normal', 'Normal'], ['lively', 'Lively']])) + '<h3>Comfort</h3>' + fld('Less movement', 'No gliding, no fading.', sw('ui.calm', u.calm, 'Less movement')) + (touch.matches ? fld('Full screen', 'Hides the clock and the buttons of the phone.', sw('ui.fsp', u.fsp, 'Full screen on the phone')) : '') + fld('Zoom of the whole app', '', selc('ui.zoom', u.zoom, [.8, .9, 1, 1.1, 1.2, 1.3, 1.5].map((z) => [z, Math.round(z * 100) + ' %']), 'Zoom')) + btn('reset', 'Back to the start') }],
   mind: [`Your ${WHO.name}`, 'chat', () => fld('Length of the answers', '', seg('len', S.set.len, [['short', 'Short'], ['normal', 'Balanced'], ['long', 'Detailed']])) + fld('Tone', '', selc('tone', S.set.tone, [['', `${WHO.name}’s own`], ['warm', 'Warm'], ['direct', 'Very direct'], ['formal', 'Formal'], ['playful', 'Playful']], 'Tone')) + fld('Voice', 'When an answer is read aloud.', selc('voice', voiceNow(), [['rounded', 'Rounded'], ['buttery', 'Buttery'], ['airy', 'Airy'], ['glassy', 'Glassy']], 'Voice')) + fld('Speed of the voice', '', selc('rate', S.set.rate, [[.8, 'Slow'], [1, 'Normal'], [1.15, 'A little faster'], [1.3, 'Fast']], 'Speed')) + (S.set.fb.length ? fld('Your opinions', `${many(S.set.fb.length, 'answer')} you liked or not. ${WHO.name} reads them before answering.`, btn('nofb', 'Forget them')) : '') + `<label class="fl">Always keep in mind<textarea data-set="rules" rows="6" maxlength="3000" placeholder="For example: be direct, no compliments">${esc(S.set.rules)}</textarea></label>`],
   mem: ['Memory', 'star', () => fld('Use memory', `${WHO.name} knows what is kept here in every chat, and can read your older chats again.`, sw('mem', S.set.mem, 'Use memory')) + (S.set.mem ? fld('Keep what matters', `${WHO.name} notes by ${WHO.him}self what is lasting about you. You see it under the answer, with Undo. Off: only when you ask.`, sw('auto', S.set.auto !== false, 'Keep what matters')) : '') + (S.facts.size ? `<ul class="mem">${[...S.facts].sort((a, b) => b[1].at - a[1].at).map(([i, x]) => `<li><span>${esc(x.t)}</span>${btn('forget', 'Forget', i, 'lk')}</li>`).join('')}</ul>${btn('wipemem', 'Forget everything', '', 'danger')}` : '<p class="soft">Nothing yet. Say “remember that…” in a chat.</p>')],
-  can: ['Capabilities', 'plug', () => fld('Web search', lim?.webSearch ? `Looks things up when a question needs it. A link you give is always opened. ${WHO.name} shows where it comes from.` : 'Not available in this window.', sw('web', S.set.web, 'Web search')) + fld('Think longer', 'Slower, better on hard questions.', sw('deep', S.set.deep, 'Think longer')) + fld('Brain', self.BRAIN.able() ? 'Online is the smartest and needs nothing on the phone. The two others are downloaded once, then work without internet. All are Gemma 4, an open model made by Google.' : 'Online. It is Gemma 4, an open model made by Google.', seg('brain', self.BRAIN.which(), [...(self.BRAIN.cloud ? [['cloud', 'Online']] : []), ...(self.BRAIN.able() || !self.BRAIN.cloud ? [['small', '2.4 GB'], ['big', '3.4 GB']] : [])])) + (SR ? fld('Microphone', 'The language you speak. The words are written while you speak.', selc('ear', S.set.ear || '', [['', 'Automatic'], ...HEAR], 'Language of the microphone')) : '') + fld('Plugins', `${many(plugOn().length, 'way')} of working turned on.`, btn('openpage', 'Open Plugins', 'plugins'))],
+  can: ['Capabilities', 'plug', () => fld('Web search', lim?.webSearch ? `Looks things up when a question needs it. A link you give is always opened. ${WHO.name} shows where it comes from.` : 'Not available in this window.', sw('web', S.set.web, 'Web search')) + fld('Think longer', 'Slower, better on hard questions.', sw('deep', S.set.deep, 'Think longer')) + fld('Brain', self.BRAIN.able() ? 'Online is the smartest and needs nothing on the phone. The two others are downloaded once, then work without internet. All are Gemma 4, an open model made by Google.' : 'Online. It is Gemma 4, an open model made by Google.', seg('brain', self.BRAIN.which(), [...(self.BRAIN.cloud ? [['cloud', 'Online']] : []), ...(self.BRAIN.able() || !self.BRAIN.cloud ? [['small', '2.4 GB'], ['big', '3.4 GB']] : [])])) + fld('Plugins', `${many(plugOn().length, 'way')} of working turned on.`, btn('openpage', 'Open Plugins', 'plugins'))],
   bell: ['Notifications', 'bell', () => fld('Sound when the answer is there', '', selc('snd', S.set.snd, [['', 'None'], ['soft', 'Soft'], ['glass', 'Glass'], ['low', 'Low']], 'Sound')) + fld('Only when I am somewhere else', 'No sound while you look at the chat.', sw('sndaway', S.set.sndaway, 'Only when away')) + btn('sound', 'Listen')],
   well: ['Well-being', 'heart', () => { const t = S.use[dayKey()] || [0, 0, 0]; return fld('Today with ' + WHO.name, '', `<strong class="big">${num(t[2])} min</strong>`) + fld('Remind me to take a break', 'After this long without stopping.', selc('rest', S.set.rest, [[0, 'Never'], [20, '20 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '1 hour'], [90, '1 h 30']], 'Break reminder')) + fld('Quiet hours', `${WHO.name} tells you when it is time to stop.`, sw('quiet', S.set.quiet, 'Quiet hours')) + (S.set.quiet ? fld('From, until', '', `<span class="two"><input type="time" data-set="qa" value="${esc(S.set.qa)}" aria-label="From"><input type="time" data-set="qb" value="${esc(S.set.qb)}" aria-label="Until"></span>`) : '') + `<p class="soft end">${WHO.name} is an AI. For what weighs on you, someone who knows you is better: a friend, your family, a doctor.</p>` }],
   lang: ['Language', 'lang', () => fld(`${WHO.name} answers in`, '', selc('lang', S.set.lang, LANGS, 'Language of the answers')) + '<p class="soft end">The buttons and menus of the app are in English.</p>'],
@@ -1200,34 +1201,115 @@ $('#talk').addEventListener('click', (e) => { const a = e.target.closest('.src a
 const put3 = put; put = (k, v) => { put3(k, v); if (k === 'mem' && dlg.open) sets(open_set); if (k === 'ui.boot') try { localStorage.setItem('lpw:boot', v ? '1' : '0') } catch {} };
 function boot_() { let v = null; try { v = localStorage.getItem('lpw:boot') } catch {} if (v !== null && ui().boot !== (v === '1')) { S.set.ui = { ...S.set.ui, boot: v === '1' }; keep('set', 'main'); dress() } }
 
-/* ---------- the microphone: the words are written while he speaks, and the lines move with the voice. The browser turns the voice into text (in Chrome, Google does it), the app only gets the words ---------- */
-const SR = self.SpeechRecognition || self.webkitSpeechRecognition, HEAR = [['fr-FR', 'Français'], ['en-GB', 'English'], ['de-DE', 'Deutsch'], ['es-ES', 'Español'], ['it-IT', 'Italiano'], ['pt-PT', 'Português'], ['nl-NL', 'Nederlands'], ['ar-AE', 'العربية']];
-let ear = null;
-$('#mic').hidden = !SR;
-// the language he speaks: the one he chose, else the one he writes in, else the one of the phone
+/* ---------- the microphone: the words are written while he speaks, and the lines move with the voice, at the speed of the screen.
+   Two ways to listen. 1) the server of LPW Dynamics: an AI (Whisper) hears which language it is by itself, also two languages in one sentence. 2) if that server cannot, the browser does it, in one language at a time ---------- */
+const SR = self.SpeechRecognition || self.webkitSpeechRecognition, CAN = !!(self.CLOUD_ && navigator.mediaDevices?.getUserMedia && self.AudioWorkletNode), TONGUES = ['fr-FR', 'en-GB', 'de-DE', 'es-ES', 'it-IT', 'pt-PT', 'nl-NL', 'ar-AE'];
+const HZ = 16000, BIT = 512, SEC = HZ / BIT;   // the sound comes in small pieces of 32 thousandths of a second
+const SLOW = +self.SLOW_ || 12000;
+let ear = null, srv = null;
+$('#mic').hidden = !SR && !CAN;
+// the language he most likely speaks: only a help for a very short word, and for the browser
 function tongue() {
-  const L = S.set.ear || { English: 'en-GB', French: 'fr-FR', German: 'de-DE', Spanish: 'es-ES', Italian: 'it-IT', Portuguese: 'pt-PT', Arabic: 'ar-AE' }[S.set.lang]; if (L) return L;
+  const L = { English: 'en-GB', French: 'fr-FR', German: 'de-DE', Spanish: 'es-ES', Italian: 'it-IT', Portuguese: 'pt-PT', Arabic: 'ar-AE' }[S.set.lang]; if (L) return L;
   const said = [...turns().filter((t) => t.r === 'u').slice(-3).map((t) => t.t), ...[...S.chats.values()].filter((m) => !m.priv).sort((a, b) => b.at - a.at).slice(0, 6).map((m) => m.title)].join(' ').slice(0, 1500);
   if (/[àâçèêëîïôûùœ]|\b(je|tu|le|les|une|des|est|que|pour|avec|dans|quel|quelle|fais|moi)\b/i.test(said)) return 'fr-FR'; if (said.length > 20) return 'en-GB';
-  for (const x of navigator.languages || [navigator.language]) { const h = HEAR.find(([c]) => c.slice(0, 2) === String(x).slice(0, 2).toLowerCase()); if (h) return h[0] } return 'en-GB';
+  for (const x of navigator.languages || [navigator.language]) { const h = TONGUES.find((c) => c.slice(0, 2) === String(x).slice(0, 2).toLowerCase()); if (h) return h } return 'en-GB';
+}
+// can the server listen now? It says so itself, so the app also works before the server is updated, and when the free share of the day is used up
+const door = (p) => self.CLOUD_.replace(/\/+$/, '') + p;
+async function server_() {
+  if (!CAN || self.BRAIN.which() !== 'cloud' || navigator.onLine === false) return false; if (srv && Date.now() - srv.at < (srv.ok ? 18e5 : 3e5)) return srv.ok;
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 2500); try { const u = await (await fetch(door('/use'), { cache: 'no-store', signal: c.signal })).json(); srv = { ok: !!u?.hear && u.pct < 100, at: Date.now() } } catch { return false } finally { clearTimeout(t) } return srv.ok;
 }
 const plain_ = (t) => flat(t).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 // Chrome on Android gives the whole sentence again at each step, on a computer it gives the pieces
 const add_ = (a, b) => { b = b.trim(); if (!a || !b) return a || b; return touch.matches && plain_(b).startsWith(plain_(a)) ? b : a + ' ' + b };
-function write_() { const e = ear; if (!e || e.typed) return; const t = [e.done, e.now].filter(Boolean).join(' '), T = e.base ? t : t.charAt(0).toUpperCase() + t.slice(1); q.value = [e.base, T].filter(Boolean).join(' '); fit(); q.scrollTop = q.scrollHeight; $('#mg').disabled = !q.value.trim() }
+// a short stop in the middle of a sentence is not the end of it: "a page." + "For my club" is written "a page for my club"
+const LINK = /^(pour|avec|et|ou|mais|parce|car|que|qui|sans|comme|puis|de|du|des|for|with|and|or|but|because|that|which|of|from|und|oder|aber|mit|für|weil|dass|pero|con|para|porque|ma|per|che|maar|met|voor|omdat|dat)(?!\p{L})/iu;
+const join_ = (P) => { let t = '', z = 0; for (const p of P) { if (!p.text) continue; const x = p.text; if (/[^.]\.$/.test(t) && p.from - z < 1.3 * SEC && LINK.test(x) && !/\?$/.test(x)) t = t.slice(0, -1) + ' ' + x.charAt(0).toLowerCase() + x.slice(1); else t += (t && ' ') + x; z = p.to } return t };
+function write_() { const e = ear; if (!e || e.typed) return; const t = [join_(e.parts), e.done, e.now].filter(Boolean).join(' '), T = e.base || !t ? t : t.charAt(0).toUpperCase() + t.slice(1), v = [e.base, T].filter(Boolean).join(' '); if (v !== q.value) { q.value = v; fit(); q.scrollTop = q.scrollHeight } $('#mg').disabled = !q.value.trim() && !e.parts.length }
 function micok() {
-  if (S.set.micok) return Promise.resolve(true); const w = $('#micok'); w.returnValue = '';
-  return new Promise((ok) => { w.addEventListener('close', () => { const y = w.returnValue === 'yes'; if (y) { S.set.micok = Date.now(); keep('set', 'main') } ok(y) }, { once: true }); w.showModal() });
+  if (S.set.micok === 2) return Promise.resolve(true); const w = $('#micok'); w.returnValue = '';   // 2: the voice goes to our server since version 4.6, so everyone is asked again
+  return new Promise((ok) => { w.addEventListener('close', () => { const y = w.returnValue === 'yes'; if (y) { S.set.micok = 2; keep('set', 'main') } ok(y) }, { once: true }); w.showModal() });
 }
+let opening = false;
 async function listen() {
-  if (ear || S.ctl) return; if (!SR) return toast('This browser cannot listen. Open the app in Chrome'); if (!agreed()) return okay(); if (!await micok()) return;
-  hush(); q.blur(); const e = ear = { base: q.value.trimEnd(), done: '', now: '', lang: tongue(), t0: Date.now(), empty: 0, said: 0, voice: 0, bars: [], lv: 0 };
-  body.classList.add('hearing'); $('#mbar').hidden = false; $('#ml').textContent = e.lang.slice(0, 2).toUpperCase(); $('#mg').disabled = !q.value.trim(); state(); $('#ms').focus({ preventScroll: true }); session(); draw_(); e.beat = setInterval(draw_, 75);   // its own rhythm: the big form must not slow the lines down
-  // on a computer the lines follow the real sound. On a phone only one thing can use the microphone at a time: there they follow the words
-  if (!touch.matches) try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); if (ear !== e) return s.getTracks().forEach((t) => t.stop()); const c = new AudioContext(), a = c.createAnalyser(); a.fftSize = 4096; c.createMediaStreamSource(s).connect(a); Object.assign(e, { s, c, a, d: new Uint8Array(a.fftSize) }) } catch {}
+  if (ear || S.ctl || opening) return; if (!SR && !CAN) return toast('This browser cannot listen. Open the app in Chrome'); if (!agreed()) return okay(); if (!await micok()) return;
+  opening = true; const own = await server_().catch(() => false); opening = false; if (ear || S.ctl) return; if (!own && !SR) return toast('The microphone is not available now. Try again later');
+  hush(); q.blur(); const e = ear = { own, base: q.value.trimEnd(), done: '', now: '', parts: [], lang: tongue(), t0: Date.now(), heard: Date.now(), empty: 0, said: 0, voice: 0 }; e.hint = e.lang.slice(0, 2);
+  body.classList.add('hearing'); $('#mbar').hidden = false; $('#mg').disabled = !q.value.trim(); state(); $('#ms').focus({ preventScroll: true }); own ? record(e) : session(); wave_(e);
 }
+/* ---- 1) our server. The sound is cut into parts at each silence; the part he is saying is sent again and again while it grows, so the words come while he speaks ---- */
+const EARS = URL.createObjectURL(new Blob([`registerProcessor('lpw-ear', class extends AudioWorkletProcessor { constructor() { super(); this.z = Math.round(sampleRate * ${BIT / HZ}); this.b = new Float32Array(this.z); this.n = 0 } process([i]) { const x = i[0]; if (x) for (let k = 0; k < x.length; k++) { this.b[this.n++] = x[k]; if (this.n === this.z) { this.port.postMessage(this.b, [this.b.buffer]); this.b = new Float32Array(this.z); this.n = 0 } } return true } })`], { type: 'text/javascript' }));
+async function record(e) {
+  let s = null;
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); if (ear !== e || e.stop) return s.getTracks().forEach((t) => t.stop()); e.s = s;
+    let c, i; try { c = new AudioContext({ sampleRate: HZ }); i = c.createMediaStreamSource(s) } catch { c?.close().catch(() => {}); c = new AudioContext(); i = c.createMediaStreamSource(s) } e.c = c;
+    const a = c.createAnalyser(); a.fftSize = c.sampleRate > 30000 ? 1024 : 512; a.smoothingTimeConstant = 0; i.connect(a); e.d = new Float32Array(a.fftSize); e.a = a; c.resume?.().catch(() => {});
+    await c.audioWorklet.addModule(EARS); if (ear !== e || e.stop) return; const n = new AudioWorkletNode(c, 'lpw-ear', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' }), z = c.createGain(); z.gain.value = 0; i.connect(n); n.connect(z); z.connect(c.destination); n.port.onmessage = ({ data }) => took_(e, data); e.t1 = Date.now();
+  } catch (x) {
+    console.warn('mic', x?.name, x?.message); if (ear !== e) return s?.getTracks().forEach((t) => t.stop());
+    if (x?.name === 'NotAllowedError') { toast('The microphone is blocked. Allow it for this app in the settings of the phone'); return quit_() } if (x?.name === 'NotFoundError') { toast('No microphone was found'); return quit_() } other_(e);
+  }
+}
+function took_(e, f) {
+  if (ear !== e || e.stop || !e.own) return; let r = 0; const b = new Int16Array(BIT), k = f.length / BIT;
+  for (let i = 0; i < BIT; i++) { let v = 0, m = 0; for (let j = Math.floor(i * k), z = Math.max(j + 1, Math.floor((i + 1) * k)); j < z; j++) { v += f[j] || 0; m++ } v /= m; r += v * v; b[i] = Math.max(-1, Math.min(1, v)) * 32767 } r = Math.sqrt(r / BIT);
+  // the noise of the room is followed slowly; a voice is well above it
+  e.floor ??= .003; e.floor = Math.min(.03, e.floor + (r - e.floor) * (r < e.floor ? .2 : .0012)); const loud = r > Math.max(.0035, e.floor * 3); e.run = loud ? (e.run || 0) + 1 : 0;
+  let p = e.p; e.fr = (e.fr || 0) + 1;
+  if (!p) { (e.pre ||= []).push(b); if (e.pre.length > 12) e.pre.shift(); if (e.run >= 2) { p = e.p = { a: e.pre, up: e.pre.map((_, i, A) => i > A.length - 3), voiced: 2, quiet: 0, last: e.pre.length, sent: 0, got: 0, text: '', from: e.fr, to: e.fr }; e.pre = []; e.parts.push(p); e.heard = Date.now(); $('#mg').disabled = false } else if (Date.now() - e.heard > 25000 || Date.now() - e.t0 > 6e5) hush_(); return }
+  p.a.push(b); p.up.push(loud); if (loud) { p.voiced++; p.quiet = 0; p.last = p.a.length; p.to = e.fr; e.heard = Date.now() } else p.quiet++;
+  // a new part at each small silence. In one piece with two languages Whisper writes one of them and forgets the other
+  const n = p.a.length / SEC; if (p.quiet >= GAP && (p.voiced > .5 * SEC || p.quiet > .8 * SEC) || n > 16 && p.quiet > 4 || n > 24) return shut_(e);
+  if (!p.busy && p.voiced > .35 * SEC && p.last > p.sent && (p.a.length - p.sent) / SEC >= Math.max(p.sent ? 1 : 1.2, n * .3)) send_(e, p);
+}
+const GAP = Math.round(.45 * SEC);
+// a part is finished: it is sent one last time, unless its last word was already in what came back
+function shut_(e) {
+  const p = e.p; if (!p) return; e.p = null; e.pre = p.a.slice(Math.max(p.last + 2, p.a.length - 12)); if (p.voiced < 5) { e.parts = e.parts.filter((x) => x !== p); return } p.a.length = Math.min(p.a.length, p.last + 10); p.fin = 1;
+  if (p.busy && p.sent >= p.last) return; if (p.got >= p.last) { done_(e, p); return } p.c?.abort(); p.busy = 0; send_(e, p);
+}
+function wav_(a) {
+  const n = a.length * BIT * 2, u = new ArrayBuffer(44 + n), v = new DataView(u), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)) };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, HZ, true); v.setUint32(28, HZ * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n, true); const d = new Int16Array(u, 44); a.forEach((x, i) => d.set(x, i * BIT)); return u;
+}
+// Whisper sometimes writes the end of a film when there is only noise
+const GHOST = /sous-titr|amara\.org|merci d.avoir (regard|suivi)|thanks? (you )?for watching|subtitles? by|abonnez-vous|untertitel|ondertitel/i;
+const neat = (t, fin) => { t = String(t || '').replace(/\s+/g, ' ').trim().replace(/(.{3,}?)(?:\s*\1){2,}/gu, '$1').trim(); if (GHOST.test(t) && t.length < 90 || !/[\p{L}\p{N}]/u.test(t)) return ''; return fin ? t : t.replace(/\s*(\.{2,}|…|\.)$/, '') };
+async function hear_(e, a, c, fin) {
+  const r = await fetch(door('/hear' + (fin ? '?l=' + e.hint : '')), { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: wav_(a), signal: c.signal }); if (!r.ok) throw Object.assign(Error('answer ' + r.status), { code: r.status });
+  const j = await r.json(); if (j.lang === 'en') j.text = String(j.text || '').replace(/ ([?!])/g, '$1'); return j;
+}
+async function send_(e, p) {
+  const n = p.a.length, id = p.id = (p.id || 0) + 1, c = p.c = new AbortController(), t = setTimeout(() => c.abort('slow'), SLOW); p.busy = 1; p.sent = n;
+  try {
+    const j = await hear_(e, p.a, c, p.fin); if (ear !== e || p.id !== id) return; p.busy = 0; p.got = n; p.bad = 0; p.p = j.p; if (j.lang && j.p > .8 && p.voiced > SEC) e.hint = j.lang;
+    const all = p.fin && n >= Math.min(p.last, p.a.length); p.full = neat(j.text, true); if (all || !(j.p < .7)) p.text = neat(j.text, all); write_(); if (all) done_(e, p); else if (p.fin) send_(e, p);
+  } catch (x) {
+    if (ear !== e || p.id !== id) return; p.busy = 0; console.warn('hear', x?.message || x);
+    p.bad = (p.bad || 0) + 1; if (p.bad < 2 && ![400, 403, 404, 413, 429].includes(x?.code)) { if (p.fin) send_(e, p); return } other_(e);
+  } finally { clearTimeout(t) }
+}
+// the last look at a part. If it was not quite sure of the language, two languages may be in it: it is heard again in two pieces, cut at its longest breath, and the longer text wins
+async function done_(e, p) {
+  p.text = p.full ?? p.text; write_();
+  if (p.p < .97 && p.voiced > 2 * SEC) {
+    let best = 0, at = 0; for (let i = 0, k = 0, v = 0; i < p.last; i++) { if (p.up[i]) { v++; k = 0 } else { k++; let r = 0; for (let j = i + 1; j < p.last; j++) r += p.up[j]; if (v > .5 * SEC && r > .5 * SEC && k > best) { best = k; at = i - (k >> 1) } } }
+    if (best >= 4) { const c = p.c = new AbortController(), t = setTimeout(() => c.abort('slow'), SLOW), id = p.id; try { const T = (await Promise.all([p.a.slice(0, at), p.a.slice(at)].map((a) => hear_(e, a, c, 1)))).map((j) => neat(j.text, true)).filter(Boolean).join(' '); if (ear !== e || p.id !== id) return; if (T.length > p.text.length * 1.2) { p.text = T; write_() } } catch { if (ear !== e || p.id !== id) return } finally { clearTimeout(t) } }
+  }
+  p.ok = 1; over_(e);
+}
+const over_ = (e) => { if (ear === e && e.stop && e.parts.every((p) => p.ok)) quit_() };
+// the server cannot any more: the browser goes on, with the words that are already there
+function other_(e) {
+  if (ear !== e || !e.own) return; srv = { ok: false, at: Date.now() }; const cut = e.parts.some((p) => !p.ok); e.own = false; e.parts.forEach((p) => { p.c?.abort(); p.id = -1 }); e.parts = e.parts.filter((p) => p.text); e.p = null; e.s?.getTracks().forEach((t) => t.stop()); e.c?.close().catch(() => {}); e.a = null; e.lang = TONGUES.find((c) => c.slice(0, 2) === e.hint) || e.lang;
+  if (e.stop) return quit_(); if (!SR) { toast('The voice could not be written down. Try again'); return quit_() } if (cut) toast('Say the last words again'); session();
+}
+/* ---- 2) the browser ---- */
 function session() {
-  const e = ear, r = e.r = new SR(); let got = false; r.lang = e.lang; r.interimResults = true; r.continuous = !touch.matches; e.now = '';
+  const e = ear, r = e.r = new SR(); if (!touch.matches && !e.a) sound_(e); let got = false; r.lang = e.lang; r.interimResults = true; r.continuous = !touch.matches; e.now = '';
   r.onresult = (v) => { if (ear !== e || e.r !== r) return; let t = ''; for (let i = 0; i < v.results.length; i++) t = add_(t, v.results[i][0].transcript); if (t.trim()) { got = true; e.empty = 0; e.said = Date.now(); e.now = t } write_() };
   r.onspeechstart = () => { e.voice = 1 }; r.onspeechend = () => { e.voice = 0 }; r.onerror = (v) => { e.err = v.error };
   r.onend = () => {
@@ -1237,26 +1319,37 @@ function session() {
   };
   try { r.start() } catch (x) { console.warn('mic', x?.message); quit_() }
 }
+// on a computer the lines follow the real sound here too. On a phone only one thing can use the microphone at a time: there they follow the words
+async function sound_(e) { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); if (ear !== e || e.a) return s.getTracks().forEach((t) => t.stop()); const c = new AudioContext(), a = c.createAnalyser(); a.fftSize = 2048; a.smoothingTimeConstant = 0; c.createMediaStreamSource(s).connect(a); Object.assign(e, { s, c, d: new Float32Array(a.fftSize), a }) } catch {} }
 function quit_() {
-  const e = ear; if (!e) return; ear = null; clearTimeout(e.late); clearInterval(e.beat); e.s?.getTracks().forEach((t) => t.stop()); e.c?.close().catch(() => {}); body.classList.remove('hearing'); $('#mbar').hidden = true; if (e.drop) q.value = e.base; fit(); state();
+  const e = ear; if (!e) return; ear = null; clearTimeout(e.late); cancelAnimationFrame(e.raf); e.parts.forEach((p) => p.c?.abort()); e.s?.getTracks().forEach((t) => t.stop()); e.c?.close().catch(() => {}); body.classList.remove('hearing', 'writing'); $('#mbar').hidden = true; if (e.drop) q.value = e.base; fit(); state();
   if (e.send && q.value.trim()) $('#box').requestSubmit(); else if (!phone.matches) q.focus();
 }
-function hush_(o) { const e = ear; if (!e || e.stop) return; Object.assign(e, { stop: 1 }, o); if (e.drop) { e.typed = 1; e.r?.abort(); return quit_() } try { e.r.stop() } catch {} e.late = setTimeout(() => { if (ear === e) { e.done = [e.done, e.now].filter(Boolean).join(' '); e.now = ''; write_(); quit_() } }, 1100) }
-function draw_() {
-  const e = ear, c = $('#wave'); if (!e) return; const w = c.clientWidth, h = c.clientHeight, k = devicePixelRatio || 1; if (c.width !== Math.round(w * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k) }
-  const now = performance.now(); {
-    let v; if (e.a) { e.a.getByteTimeDomainData(e.d); let s = 0; for (const x of e.d) s += (x - 128) ** 2; v = Math.min(1, Math.sqrt(s / e.d.length) / 20) } else { const on = e.voice || Date.now() - e.said < 650; v = on ? .3 + .7 * Math.abs(Math.sin(now / 137) * Math.sin(now / 61 + 1)) : 0 }
-    e.lv += (v - e.lv) * .62; e.bars.push(e.lv); if (e.bars.length > 200) e.bars.shift();
-  }
-  const g = c.getContext('2d'), st = getComputedStyle(c), n = Math.floor(w / 6); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = 'round'; g.lineWidth = 2.4;
-  for (let i = 0; i < n; i++) { const v = e.bars[e.bars.length - 1 - i] ?? 0, x = w - 3 - i * 6, y = Math.max(.6, v * (h / 2 - 3)); g.strokeStyle = v > .06 ? st.color : st.borderColor; g.globalAlpha = i > n - 8 ? Math.max(0, (n - i) / 8) : 1; g.beginPath(); g.moveTo(x, h / 2 - y); g.lineTo(x, h / 2 + y); g.stroke() }
+function hush_(o) {
+  const e = ear; if (!e) return; if (e.stop) { if (o?.drop) { e.drop = 1; e.send = 0; quit_() } return } Object.assign(e, { stop: 1 }, o); if (e.drop) { e.typed = 1; try { e.r?.abort() } catch {} return quit_() }
+  if (e.own) { e.s?.getTracks().forEach((t) => t.stop()); shut_(e); if (e.parts.every((p) => p.ok)) return quit_(); body.classList.add('writing'); $('#mg').disabled = true; state(); e.late = setTimeout(() => { if (ear === e) quit_() }, SLOW * .75); return }   // the last words are still on their way
+  try { e.r.stop() } catch {} e.late = setTimeout(() => { if (ear === e) { e.done = [e.done, e.now].filter(Boolean).join(' '); e.now = ''; write_(); quit_() } }, 1100);
+}
+/* ---- the lines: drawn again at each picture of the screen (60 or 120 a second). They glide all the time, and grow with the voice ---- */
+const STEP = 6, PACE = 78;   // from one line to the next, and how far they glide in a second, in pixels
+function wave_(e) {
+  const c = $('#wave'), g = c.getContext('2d'), st = getComputedStyle(c), hot = st.color, cold = st.borderColor, k = Math.min(3, devicePixelRatio || 1), B = []; let w = 0, h = 0, last = 0, seen = 0, x0 = 0, lv = 0, top = 0;
+  const size = () => { w = c.clientWidth; h = c.clientHeight; if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k) } };
+  const draw = (now) => {
+    if (ear !== e) return; e.raf = requestAnimationFrame(draw); if (!last || now - seen > 400) { size(); seen = now } const dt = Math.min(.1, last ? (now - last) / 1000 : 0); last = now; let v = 0;
+    if (e.a && !e.stop) { e.a.getFloatTimeDomainData(e.d); let s = 0; for (let i = 0; i < e.d.length; i++) s += e.d[i] * e.d[i]; const db = 10 * Math.log10(s / e.d.length + 1e-9); v = Math.max(0, Math.min(1, (db + 45) / 37)) ** 1.6 }
+    else if (!e.own && !e.stop) { const on = e.voice || Date.now() - e.said < 650; v = on ? .22 + .78 * Math.abs(Math.sin(now / 213) * Math.sin(now / 97 + 1)) : 0 }
+    lv += (v - lv) * (1 - Math.exp(-dt / (v > lv ? .03 : .075))); top += (lv - top) * Math.min(1, dt * 26); x0 += dt * PACE; while (x0 >= STEP) { x0 -= STEP; B.unshift(top); top = lv; if (B.length > 260) B.pop() }
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = 'round'; g.lineWidth = 2.6; const n = Math.ceil(w / STEP) + 1, m = h / 2;
+    for (let i = -1; i < n; i++) { const b = i < 0 ? top : B[i] ?? 0, x = w - 2 - x0 - i * STEP, y = Math.max(.35, b * (m - 3)), a = Math.min(1, Math.max(0, (w - x) / 12), Math.max(0, x / 44)); if (a <= 0) continue; g.globalAlpha = a; g.strokeStyle = b > .07 ? hot : cold; g.beginPath(); g.moveTo(x, m - y); g.lineTo(x, m + y); g.stroke() }
+  };
+  e.raf = requestAnimationFrame(draw);
 }
 $('#mic').onclick = () => listen(); $('#mx').onclick = () => hush_({ drop: 1 }); $('#ms').onclick = () => hush_(); $('#mg').onclick = () => hush_({ send: 1 });
-$('#ml').onclick = () => pop($('#ml'), HEAR.map(([c, t]) => ({ t, on: ear?.lang === c, fn: () => { S.set.ear = c; keep('set', 'main'); const e = ear; if (!e) return; e.lang = c; $('#ml').textContent = c.slice(0, 2).toUpperCase(); e.empty = -1; e.r?.abort() } })), { up: true });
 q.addEventListener('input', () => { if (ear) { ear.typed = 1; hush_() } });
-addEventListener('keydown', (e) => { if (!ear || !menu.hidden) return; const go_ = e.key === 'Enter' && !e.target.closest?.('#mx,#ml'); if (e.key === 'Escape' || go_) { e.preventDefault(); e.stopImmediatePropagation(); hush_(go_ ? { send: 1 } : { drop: 1 }) } }, true);
+addEventListener('keydown', (e) => { if (!ear || !menu.hidden) return; const go_ = e.key === 'Enter' && !e.target.closest?.('#mx'); if (e.key === 'Escape' || go_) { e.preventDefault(); e.stopImmediatePropagation(); hush_(go_ ? { send: 1 } : { drop: 1 }) } }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden && ear) hush_() });
-
+setTimeout(() => { if (S.set.micok === 2) server_() }, 4000);   // known before the first tap
 /* ---------- on the phone: the thumb opens the chats. A slide to the right from anywhere on the page, and everything follows the finger ---------- */
 {
   const left = $('#left'), mid = $('#mid'), veil = $('#veil'), root = document.documentElement; let g = null;
