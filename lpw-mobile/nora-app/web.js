@@ -1,4 +1,4 @@
-/* ---- the web. This page cannot open other sites by itself, no page can, so free services do it: Jina reads a link, Open-Meteo gives the weather, Google News the titles, Wikipedia and the server of LPW Dynamics the rest. Only the link or the search words go out ---- */
+/* ---- the web. This page cannot open other sites by itself, no page can, so free services do it: Jina reads a link, Open-Meteo gives the weather, Google News the titles, Wikipedia and the server of LPW Dynamics the rest (a search by Tavily). Only the link or the search words go out ---- */
 (() => {
 'use strict';
 const T0 = (ms, s) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); s?.addEventListener('abort', () => c.abort(), { once: true }); return [c.signal, () => clearTimeout(t)] };
@@ -71,6 +71,16 @@ async function news(q, s) {
   for (const b of raw.split(/^### /m).slice(1)) { const t = /^\[(.+?)\]\((https?:[^)]+)\)/.exec(b), d = /\w{3}, (\d{1,2} \w{3} \d{4})/.exec(b); if (t) out.push({ t: t[1], d: d ? new Date(d[1]) : null, s: d?.[1] || '' }) }
   const L = out.sort((a, b) => (b.d || 0) - (a.d || 0)).slice(0, 10); return L.length ? { url: 'https://news.google.com/' + (w ? 'search?q=' + encodeURIComponent(w) : ''), title: 'Google News' + (w ? ': ' + w : ''), text: 'Titles only, the articles themselves were not read:\n' + L.map((x) => `- ${x.t} (${x.s})`).join('\n') } : null;
 }
+// a search on YouTube: its page of results, read by Jina. Chapters and pictures are left out
+async function videos(q, s) {
+  const raw = await (await get('https://r.jina.ai/https://www.youtube.com/results?search_query=' + encodeURIComponent(q), {}, 25000, s)).text(), out = new Map(), P = raw.split(/^### /m);
+  for (let i = 1; i < P.length && out.size < 8; i++) {
+    const m = /^\[(.+?)\]\((https:\/\/www\.youtube\.com\/(?:watch\?v=|shorts\/)([\w-]{11})[^\s)]*) "/.exec(P[i]); if (!m || out.has(m[3])) continue;
+    const b = P[i].slice(m[0].length), short = m[2].includes('/shorts/'), by = /^\[([^\]]+)\]\(https:\/\/www\.youtube\.com\/(?:@|channel\/)/m.exec(b)?.[1] || '', ago_ = /([\d.,]+[KMB]?)(?: views ·)? ((?:Streamed )?\d+\s?(?:min|mo|[hdwy])\w* ago)/.exec(b), long = /(\d{1,2}(?::\d{2}){1,2}) \1 Now playing\]\([^)]*\)\s*$/.exec(P[i - 1])?.[1] || '', about = /^\[([^\]]{20,400})\]\(https:\/\/www\.youtube\.com\/results/m.exec(b)?.[1] || '';
+    out.set(m[3], { url: short ? 'https://www.youtube.com/shorts/' + m[3] : 'https://www.youtube.com/watch?v=' + m[3], title: plain(m[1]).slice(0, 140), text: [by && 'channel ' + by, short ? 'short video' : long && 'length ' + long, ago_ && `${ago_[1]} views, ${ago_[2]}`, about && plain(about)].filter(Boolean).join('; ') });
+  }
+  return [...out.values()];
+}
 async function find(q, s) {
   const safe = async (f) => { try { return await f() } catch (e) { if (s?.aborted) throw e; console.warn('search', e?.message); return null } };
   if (SUN.test(q)) { const w = await safe(() => weather(q, s)); if (w) return [w] }
@@ -84,17 +94,43 @@ async function find(q, s) {
   if (!isNews) { const n = await safe(() => news(q, s)); if (n) out.push(n) }
   return out;
 }
-const ASKED = /\b(cherche|recherche|trouve[- ]moi|regarde sur (internet|le web|google)|v[ée]rifie sur|sur (internet|le web|google)|google|search|look ?up|look (it |this |that )?up|find out|on the (web|internet)|browse)\b/i;
+const TUBE = /\b(youtube|youtubeurs?|youtubers?)\b/i;
+const ASKED = /\b(sur youtube|on youtube|cherche|recherche|trouve[- ]moi|regarde sur (internet|le web|google)|v[ée]rifie sur|sur (internet|le web|google)|google|search|look ?up|look (it |this |that )?up|find out|on the (web|internet)|browse)\b/i;
 const FACTS = /\b(actualit[ée]s?|news|m[ée]t[ée]o|weather|prix|price|co[uû]te|cost|combien co|(va|il) pleuvoir|will it (rain|snow)|quel temps|quoi de neuf|actus?|dernier|derni[èe]re|latest|newest|recent|r[ée]cent|score|r[ée]sultat|match|sortie?|release|horaires?|ouvert|open(ing)? hours|adresse|20[2-9]\d|qui est|who is|c'est qui|quand (est|sort|a)|when (is|does|did)|where is|meilleure?s?|best|avis sur|reviews?)\b/i;
-const query = (t, before) => { let q = t.replace(/https?:\/\/\S+/g, ' ').replace(/^\s*(hey |ok |salut |bonjour )?(hudson|nora)?[\s,]*/i, '').replace(/^(est-ce que )?(tu peux|peux-tu|can you|could you|please|stp)\s+/i, '').replace(/^(me |moi |m')?(cherche|chercher|recherche|rechercher|trouve|trouver|regarde|regarder|v[ée]rifie|search|look up|google|find out)[- ]?(moi|me|for)?\s*/i, '').replace(/\b(sur (internet|le web|google)|on the (web|internet)|s'il te pla[iî]t|stp|please)\b/gi, ' ').replace(/\s+/g, ' ').trim(); if (q.split(' ').length < 3 && before) q = (before.replace(/\s+/g, ' ').slice(0, 120) + ' ' + q).trim(); return q.slice(0, 300) };
+const query = (t, before) => { let q = t.replace(/https?:\/\/\S+/g, ' ').replace(/^\s*(hey |ok |salut |bonjour )?(hudson|nora)?[\s,]*/i, '').replace(/^(est-ce que )?(tu peux|peux-tu|can you|could you|please|stp)\s+/i, '').replace(/^(me |moi |m')?(cherche|chercher|recherche|rechercher|trouve|trouver|regarde|regarder|v[ée]rifie|search|look up|google|find out)[- ]?(moi|me|for)?\s*/i, '').replace(/\b(sur (internet|le web|google|youtube)|on (the (web|internet)|youtube)|s'il te pla[iî]t|stp|please)\b/gi, ' ').replace(/\s+/g, ' ').trim(); if (q.split(' ').length < 3 && before) q = (before.replace(/\s+/g, ' ').slice(0, 120) + ' ' + q).trim(); return q.slice(0, 300) };
 // what a message needs from the web, before it goes to the brain. step: said on the screen while it happens
 async function fetch_(say, before, on, step, s) {
   const U = links(say), asks = ASKED.test(say); if (!U.length && !(asks || on && FACTS.test(say))) return null;
   if (navigator.onLine === false) return { text: '<web>\nThe phone has no internet right now, so nothing could be looked up. Say so.\n</web>', src: [] };
   const src = [], P = []; let left = 9000;
   for (const u of U) { step(`Opened ${host(u)}`); try { const r = await read(u, s), t = r.text.slice(0, U.length > 1 ? 4500 : 9000); left -= t.length; src.push({ url: r.url, title: r.title }); P.push(`Page: ${r.title}\nAddress: ${r.url}\n${r.video ? 'You only have the page of this video: title, channel, description, chapters and comments. You did not see or hear the video itself, and you say so.\n' : ''}${t}`) } catch (e) { if (s?.aborted) throw e; P.push(`Address: ${u}\nThis page could not be opened (${String(e?.message || e).slice(0, 80)}). Some sites, like Instagram, do not let anyone read them without signing in. Say that you could not open it. Do not guess what is on it.`) } }
-  if (!U.length) { const w = query(say, before); step('Searched the web'); let R = []; try { R = await find(w, s) } catch (e) { if (s?.aborted) throw e } if (!R.length) P.push(`The search for “${w}” gave nothing. Say so.`); for (const r of R) { const t = r.text.slice(0, Math.max(0, Math.min(2600, left))); if (!t) break; left -= t.length; if (r.url) src.push({ url: r.url, title: r.title }); P.push(r.url ? `Result: ${r.title} (${host(r.url)})\n${t}` : t) } }
+  if (!U.length) { const w = query(say, before), t = await look(TUBE.test(say) ? 'youtube' : 'search', w, step, s, null, left); P.push(t.text); src.push(...t.src) }
   return { text: `<web>\n${P.join('\n\n')}\n</web>`, src };
 }
-self.WEB = { place, weather, news, links, tube, plain, video, read, find, query, fetch: fetch_, needs: (t, on) => links(t).length > 0 || ASKED.test(t) || on && FACTS.test(t) };
+/* what he looks up by himself while he answers: search, youtube, news, weather or open. seen: all that was said and found so far. An address that was never seen is not opened, so that a page can not send him somewhere with what he knows */
+async function look(kind, what, step, s, seen, room = 6000) {
+  what = String(what).trim(); const none = (t) => ({ text: t, src: [] }), safe = async (f) => { try { return await f() } catch (e) { if (s?.aborted) throw e; console.warn('look', kind, e?.message); return null } };
+  if (navigator.onLine === false) return none('The phone has no internet right now, so nothing could be looked up. Say so.');
+  if (kind === 'open') {
+    const u = /^https?:\/\//i.test(what) ? what : 'https://' + what, L = links(u)[0]; if (!L) return none('This address cannot be opened.');
+    const p = new URL(L), known = !seen || seen.includes(L) || seen.includes(L.replace(/\/$/, '')) || tube(L) && seen.includes(tube(L)) || (p.pathname === '/' && !p.search && !p.hash) || /(^|\.)wikipedia\.org$/.test(p.hostname) && !p.search;
+    if (known) {
+      step(`Opened ${host(L)}`); const r = await safe(() => read(L, s));
+      return r ? { text: `Page: ${r.title}\nAddress: ${r.url}\n${r.video ? 'You only have the page of this video: title, channel, description, chapters and comments. You did not see or hear the video itself, and you say so.\n' : ''}${r.text.slice(0, room)}`, src: [{ url: r.url, title: r.title }] } : none(`Address: ${L}\nThis page could not be opened. Do not guess what is on it.`);
+    }
+    let way = p.pathname; try { way = decodeURIComponent(way) } catch {}
+    kind = 'search'; what = (host(L) + ' ' + way.replace(/[/_+.-]+/g, ' ')).trim().slice(0, 120);
+  }
+  if (kind === 'youtube') {
+    step('Searched YouTube'); const R = await safe(() => videos(what, s));
+    if (R?.length) return { text: `Videos found on YouTube for “${what}”. You only have this list: never say or suggest that you watched them. It is enough to recommend some, so do not open them one by one. Give the links of the ones you name:\n` + R.map((r) => `- ${r.title}\n  ${r.url}\n  ${r.text}`).join('\n').slice(0, room), src: R.slice(0, 5).map(({ url, title }) => ({ url, title })) };
+    what += ' youtube'; kind = 'search';
+  }
+  step(kind === 'news' ? 'Read the news' : kind === 'weather' ? 'Checked the weather' : 'Searched the web');
+  let R = kind === 'news' ? [await safe(() => news(what, s))] : kind === 'weather' ? [await safe(() => weather('météo à ' + what, s))] : null; R = (R || []).filter(Boolean); if (!R.length) R = await safe(() => find(kind === 'weather' ? 'météo à ' + what : what, s)) || [];
+  if (!R.length) return none(`The search for “${what}” gave nothing. Say so.`);
+  const P = [], src = []; let left = room; for (const r of R) { const t = r.text.slice(0, Math.max(0, Math.min(2600, left))); if (!t) break; left -= t.length; if (r.url) src.push({ url: r.url, title: r.title }); P.push(r.url ? `Result: ${r.title}\nAddress: ${r.url}\n${t}` : t) }
+  return { text: P.join('\n\n'), src };
+}
+self.WEB = { look, videos, place, weather, news, links, tube, plain, video, read, find, query, fetch: fetch_, needs: (t, on) => links(t).length > 0 || ASKED.test(t) || on && FACTS.test(t) };
 })();

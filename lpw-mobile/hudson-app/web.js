@@ -123,7 +123,7 @@ async function look(kind, what, step, s, seen, room = 6000) {
   }
   if (kind === 'youtube') {
     step('Searched YouTube'); const R = await safe(() => videos(what, s));
-    if (R?.length) return { text: `Videos found on YouTube for “${what}”. You only have this list, you did not watch them. Give the links of the ones you name:\n` + R.map((r) => `- ${r.title}\n  ${r.url}\n  ${r.text}`).join('\n').slice(0, room), src: R.slice(0, 5).map(({ url, title }) => ({ url, title })) };
+    if (R?.length) return { text: `Videos found on YouTube for “${what}”. You only have this list: never say or suggest that you watched them. It is enough to recommend some, so do not open them one by one. Give the links of the ones you name:\n` + R.map((r) => `- ${r.title}\n  ${r.url}\n  ${r.text}`).join('\n').slice(0, room), src: R.slice(0, 5).map(({ url, title }) => ({ url, title })) };
     what += ' youtube'; kind = 'search';
   }
   step(kind === 'news' ? 'Read the news' : kind === 'weather' ? 'Checked the weather' : 'Searched the web');

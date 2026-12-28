@@ -5,11 +5,7 @@
  "id": "./",
  "start_url": "./",
  "scope": "./",
- "display": "fullscreen",
- "display_override": [
-  "fullscreen",
-  "standalone"
- ],
+ "display": "standalone",
  "orientation": "portrait",
  "background_color": "#070504",
  "theme_color": "#070504",

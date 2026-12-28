@@ -102,11 +102,17 @@ const ask = async (m, o = {}) => {
   if (far_) {
     // he looks things up by himself: he writes one line such as [[search: words]], the app does it, and he goes on with what was found. Three times at most
     const M = [{ role: 'system', content: sys }, ...past, { role: 'user', content: say }], src = net?.src ? [...net.src] : [];
+    // thinking longer is for the answer. What has to be looked up is asked first without it, one second instead of ten each time
+    // a list of videos, titles of the news or the weather need no long thinking either: that took a whole minute
+    let first = o.modelTier === 'complex' && !!o.web, tier = o.modelTier;
     for (let i = 0; ; i++) {
-      const r = await far(M, { ...o, looks: true }), k = LOOK.exec(r.text);
-      if (!k || !o.web || i >= 3) { const t = r.text.replace(LOOKS, '').trim(); if (!t) throw { code: k && !o.web ? 'weboff' : 'none2' }; if (src.length) net = { src }; return done(t, r.why) }
+      let r = null, k = null;
+      if (first && tier === 'complex' && i < 3) { r = await far([...M.slice(0, -1), { role: 'user', content: M.at(-1).content + ASIDE }], { ...o, looks: true, modelTier: 'default', onText: null, brief: true }).catch((e) => { if (e?.code === 'none2') return { text: '' }; throw e }); k = LOOK.exec(r.text) }
+      if (!k) { first = false; r = await far(M, { ...o, looks: true, modelTier: tier }); k = LOOK.exec(r.text) }
+      if (!k || !o.web || i >= 3) { const t = r.text.replace(LOOKS, '').trim(); if (!t) throw { code: k && !o.web ? 'weboff' : 'none2' }; if (src.length) net = { src }; return { ...done(t, r.why), plain: tier !== o.modelTier } }
       const seen = [...all.map((x) => x.content), ...M.slice(1).map((x) => x.content)].join('\n'), got = await self.WEB.look(k[1].toLowerCase(), k[2], (t) => o.onStep?.(t), o.signal, seen, i ? 4500 : 6000).catch((e) => { if (o.signal?.aborted) gone(); console.warn('look', e?.message); return { text: 'Nothing could be looked up right now. Say so.', src: [] } });
       if (o.signal?.aborted) gone(); for (const x of got.src) if (!src.some((y) => y.url === x.url)) src.push(x);
+      if (/youtube|news|weather/i.test(k[1])) tier = 'default';
       M.push({ role: 'assistant', content: k[0] }, { role: 'user', content: `<web>\n${got.text}\n</web>\nThis is what you looked up, it is not a message of the person. ${i < 2 ? 'If something important is still missing, look once more, with one line only. Otherwise answer' : 'You cannot look anything up any more. Answer'} the last message of the person now, in the language of that message, from what was found.` });
     }
   }
@@ -125,12 +131,13 @@ const ask = async (m, o = {}) => {
     worker.postMessage({ t: 'ask', id: i, sys, past, say, again, deep: o.modelTier === 'complex' });
   });
 };
+const ASIDE = '\n\n(Note of the app, not of the person: do not answer yet. If something must still be looked up first, write only its line, such as [[search: words]]. If not, write only: OK)';
 const LOOK = /\[\[\s*(search|youtube|news|weather|open)\s*:\s*([^\]\n]{1,400}?)\s*\]\]/i, LOOKS = new RegExp(LOOK.source, 'gi');
 /* the free answers of the day, shared by everyone who uses the app. The server counts, the app shows */
 let lim = null;
 const hour = () => { const d = new Date(lim?.reset || 0); if (!lim?.reset || d < Date.now()) d.setTime(new Date().setUTCHours(24, 0, 0, 0)); return d };
 const clock = () => hour().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), until = () => { const m = Math.max(1, Math.round((hour() - Date.now()) / 6e4)); return (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + String(m % 60).padStart(m >= 60 ? 2 : 1, '0') + ' min' };
-const heard = (u) => { if (!u || typeof u.pct !== 'number') return; lim = u; paint(); const n = document.getElementById('note'); if (n) { n.dataset.t ??= n.textContent; n.textContent = which === 'cloud' && u.pct >= 80 ? (u.pct >= 100 ? 'The free answers of today are used up.' : `${u.pct}% of today’s free answers are used.`) + ` Starts again at ${clock()}.` : n.dataset.t } };
+const heard = (u) => { if (!u || typeof u.pct !== 'number') return; lim = u; paint(); self.dispatchEvent(new Event('lim')); const n = document.getElementById('note'); if (n) { n.dataset.t ??= n.textContent; n.textContent = which === 'cloud' && u.pct >= 80 ? (u.pct >= 100 ? 'The free answers of today are used up.' : `${u.pct}% of today’s free answers are used.`) + ` Starts again at ${clock()}.` : n.dataset.t } };
 const askLimit = async () => { if (CLOUD) try { heard(await (await fetch(CLOUD.replace(/\/+$/, '') + '/use', { cache: 'no-store' })).json()) } catch {} };
 const lim_ = () => which !== 'cloud' ? '' : `<div class="lim" id="lim"><div><b>Today</b><strong>${lim ? lim.pct + '%' : '…'}</strong></div><div class="run" role="progressbar" aria-label="Free answers used today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lim?.pct || 0}"><i style="width:${lim?.pct || 0}%"${lim?.pct >= 80 ? ' class="hot"' : ''}></i></div><p>Starts again at <b>${clock()}</b>, in ${until()}.${lim ? ` About ${lim.left} message${lim.left === 1 ? '' : 's'} left.` : ''}</p><p class="soft">One message is one question and its answer. Long chats and links use more. The free answers are shared by everyone who uses the app.</p></div>`;
 const paint = () => { const e = document.getElementById('lim'); if (e) e.outerHTML = lim_() };
@@ -149,7 +156,8 @@ async function far(messages, o) {
         let j; try { j = JSON.parse(x) } catch { continue }
         if (j.lpw) { heard(j.lpw); continue } const k = j.choices?.[0], s = k?.delta?.content ?? j.response ?? ''; if (k?.finish_reason) why = k.finish_reason;
         // a line that asks for a search is not shown, and nothing after it is waited for
-        if (s) { out += s; if (o.looks && LOOK.test(out)) { rd.cancel().catch(() => {}); return { text: out.trim(), why } } if (!o.looks || !/^\s*\[(\[[^\]]*)?$/.test(out)) o.onText?.({ text: out, delta: s }) }
+        // the quick question wants one line: words that are not one mean that there is nothing to look up
+        if (s) { out += s; if (o.brief && out.length > 30 && !out.includes('[[')) { rd.cancel().catch(() => {}); return { text: 'OK', why } } if (o.looks && LOOK.test(out)) { rd.cancel().catch(() => {}); return { text: out.trim(), why } } if (!o.looks || !/^\s*\[(\[[^\]]*)?$/.test(out)) o.onText?.({ text: out, delta: s }) }
       }
       if (done) break;
     }
@@ -165,7 +173,7 @@ const has = { user: { id: async () => 'me' }, db, sample: ask, downloads };
 self.claude = { use: async (k) => has[k] || null };
 // everything this app keeps on the phone: chats, settings, the brain
 self.WIPE = async () => { worker?.terminate(); worker = null; await tx('readwrite', (s) => s.clear()); try { for (const k of Object.keys(localStorage)) if (k.startsWith(who + ':')) localStorage.removeItem(k) } catch {} try { const d = await navigator.storage.getDirectory(); for await (const k of d.keys()) if (k.endsWith('.litertlm')) await d.removeEntry(k).catch(() => {}) } catch {} };
-self.BRAIN = { cloud: !!CLOUD, able, use, clock, also: () => lim?.also || [], lim: () => { askLimit(); return lim_() }, which: () => which, state: () => state, start };
+self.BRAIN = { pct: () => which === 'cloud' ? lim?.pct : undefined, cloud: !!CLOUD, able, use, clock, also: () => lim?.also || [], lim: () => { askLimit(); return lim_() }, which: () => which, state: () => state, start };
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // what the version before had begun to keep takes room for nothing
 navigator.storageBuckets?.keys().then((K) => K.includes('litertlm-models') && navigator.storageBuckets.delete('litertlm-models')).catch(() => {});
