@@ -577,7 +577,7 @@ async function desk() {
 
 
 /* ---------- the house around the chat: menus, pages, settings ---------- */
-const VERSION = '4.6.1';
+const VERSION = '4.6.2';
 const touch = matchMedia('(hover:none) and (pointer:coarse)');
 const menu = $('#menu'), page$ = $('#page'), dlg = $('#settings'), find$ = $('#search');
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -821,6 +821,7 @@ const FAQ = [
   ['Can I get a deleted chat back?', 'Only with Undo, during the few seconds after you delete it. Then it is gone for good.']
 ];
 const NEWS = [
+  ['Version 4.6.2', '29 December 2026', [`When the server leaves a question without an answer, ${WHO.name} asks again by ${WHO.him}self after three seconds, instead of an error`]],
   ['Version 4.6.1', '29 December 2026', ['A question you say gets its question mark, also with a short stop in the middle']],
   ['Version 4.6', '28 December 2026', ['The microphone finds the language by itself, also when you mix two in one sentence', 'The voice lines glide at the speed of the screen, and follow your real voice on the phone too']],
   ['Version 4.5', '28 December 2026', ['The microphone: speak, and your words are written while the lines move', `${WHO.name} keeps by ${WHO.him}self what matters about you, reads your older chats again, and does not lose the start of a long one`, `Say “work without ${WHO.other}”, and ${WHO.he} does everything alone in that chat`, 'Settings, Appearance: the opening of LPW Dynamics can be turned off, for both apps', 'Settings, Privacy: a copy of your chats can be brought back']],

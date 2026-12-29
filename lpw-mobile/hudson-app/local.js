@@ -173,12 +173,27 @@ const heard = (u) => { if (!u || typeof u.pct !== 'number') return; lim = u; pai
 const askLimit = async () => { if (CLOUD) try { heard(await (await fetch(CLOUD.replace(/\/+$/, '') + '/use', { cache: 'no-store' })).json()) } catch {} };
 const lim_ = () => which !== 'cloud' ? '' : `<div class="lim" id="lim"><div><b>Today</b><strong>${lim ? lim.pct + '%' : '…'}</strong></div><div class="run" role="progressbar" aria-label="Free answers used today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lim?.pct || 0}"><i style="width:${lim?.pct || 0}%"${lim?.pct >= 80 ? ' class="hot"' : ''}></i></div><p>Starts again at <b>${clock()}</b>, in ${until()}.${lim ? ` About ${lim.left} message${lim.left === 1 ? '' : 's'} left.` : ''}</p><p class="soft">One message is one question and its answer. Long chats and links use more. The free answers are shared by everyone who uses the app.</p></div>`;
 const paint = () => { const e = document.getElementById('lim'); if (e) e.outerHTML = lim_() };
+// the server sometimes leaves one question without an answer, and answers the same one at once when it is asked again: 6 of 40 on 29/12/2026, two of them for more than 45 s.
+// So with nothing after 3 s it is asked a second time, after 8 s a third, and the first that answers is kept. One that breaks is asked again too, but not when the share of the day is used up (429) or the chat is too long (413)
+const AGAIN = [3000, 8000];
+const post_ = (body, signal) => new Promise((ok, no) => {
+  const C = [], T = []; let over = false, bad = 0, badC = null, left = AGAIN.length + 1, asked = 0;
+  const end = (f, x, keep) => { if (over) return; over = true; T.forEach(clearTimeout); signal.removeEventListener('abort', off); C.forEach((c) => c !== keep && c.abort()); f(x) }, off = () => { C.forEach((c) => c.abort()); end(no, signal.reason) };
+  const go = () => {
+    if (over || asked > AGAIN.length) return; asked++; const c = new AbortController(); C.push(c);
+    fetch(CLOUD, { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: c.signal }).then((r) => {
+      if (r.ok && r.body || r.status === 429 || r.status === 413) { end(ok, r, c); if (!signal.aborted) signal.addEventListener('abort', () => c.abort(), { once: true }); return } bad = r; badC = c; miss();
+    }, (e) => { if (!over) { bad ||= e; miss() } });
+  };
+  const miss = () => { if (over) return; if (!--left) return bad instanceof Response ? end(ok, bad, badC) : end(no, bad); if (navigator.onLine === false) return end(no, bad); if (C.length === AGAIN.length + 1 - left) T.push(setTimeout(go, 400)) };
+  signal.addEventListener('abort', off, { once: true }); if (signal.aborted) return off(); go(); AGAIN.forEach((ms) => T.push(setTimeout(go, ms)));
+});
 // online: the chat goes to the small server of LPW Dynamics (server/worker.js), and the words come back one by one
 async function far(messages, o) {
   let out = '', why = '', late = 0; const c = new AbortController(), off = () => c.abort(), slow = () => { clearTimeout(late); late = setTimeout(() => c.abort('slow'), 45000) };
   o.signal?.addEventListener('abort', off, { once: true }); slow();
   try {
-    const r = await fetch(CLOUD, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages, deep: o.modelTier === 'complex' }), signal: c.signal });
+    const r = await post_(JSON.stringify({ messages, deep: o.modelTier === 'complex' }), c.signal);
     if (r.status === 429) heard({ pct: 100, left: 0, reset: '' }); if (!r.ok || !r.body) throw { code: r.status === 429 ? 'full' : 'far', message: r.status + ' ' + (await r.text().catch(() => '')) };
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
