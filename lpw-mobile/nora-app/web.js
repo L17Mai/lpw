@@ -96,15 +96,35 @@ async function find(q, s) {
 }
 const TUBE = /\b(youtube|youtubeurs?|youtubers?)\b/i;
 const ASKED = /\b(sur youtube|on youtube|cherche|recherche|trouve[- ]moi|regarde sur (internet|le web|google)|v[ée]rifie sur|sur (internet|le web|google)|google|search|look ?up|look (it |this |that )?up|find out|on the (web|internet)|browse)\b/i;
-const FACTS = /\b(actualit[ée]s?|news|m[ée]t[ée]o|weather|prix|price|co[uû]te|cost|combien co|(va|il) pleuvoir|will it (rain|snow)|quel temps|quoi de neuf|actus?|dernier|derni[èe]re|latest|newest|recent|r[ée]cent|score|r[ée]sultat|match|sortie?|release|horaires?|ouvert|open(ing)? hours|adresse|20[2-9]\d|qui est|who is|c'est qui|quand (est|sort|a)|when (is|does|did)|where is|meilleure?s?|best|avis sur|reviews?)\b/i;
+const FACTS = /\b(actualit[ée]s?|news|m[ée]t[ée]o|weather|prix|price|co[uû]te|cost|combien co|(va|il) pleuvoir|will it (rain|snow)|quel temps|quoi de neuf|actus?|dernier|derni[èe]re|latest|newest|recent|r[ée]cent|score|r[ée]sultat|match|sortie?|release|horaires?|ouvre(?:nt)?|ouvert|open(ing)? hours|adresse|20[2-9]\d|qui est|who is|c'est qui|quand (est|sort|a)|when (is|does|did)|where is|meilleure?s?|best|avis sur|reviews?)\b/i;
 const query = (t, before) => { let q = t.replace(/https?:\/\/\S+/g, ' ').replace(/^\s*(hey |ok |salut |bonjour )?(hudson|nora)?[\s,]*/i, '').replace(/^(est-ce que )?(tu peux|peux-tu|can you|could you|please|stp)\s+/i, '').replace(/^(me |moi |m')?(cherche|chercher|recherche|rechercher|trouve|trouver|regarde|regarder|v[ée]rifie|search|look up|google|find out)[- ]?(moi|me|for)?\s*/i, '').replace(/\b(sur (internet|le web|google|youtube)|on (the (web|internet)|youtube)|s'il te pla[iî]t|stp|please)\b/gi, ' ').replace(/\s+/g, ' ').trim(); if (q.split(' ').length < 3 && before) q = (before.replace(/\s+/g, ' ').slice(0, 120) + ' ' + q).trim(); return q.slice(0, 300) };
+/* ---- what is really asked: one search for each question, and none for a calculation ---- */
+const UNIT = /\d[\d.,]*\s?(?:€|\$|£|%|(?:euros?|dollars?|km\/h|km|mph|miles?|kg|g|cm|m|min|minutes?|heures?|hours?|jours?|days?|semaines?|weeks?|mois|months?|litres?|l|h\d{0,2})(?![a-z]))/g;
+function calc(t) {
+  const x = flat_(String(t).replace(/https?:\/\/\S+/g, ' ')), n = (x.match(/(?<![a-z\d.,])\d+(?:[.,:]\d+)*/g) || []).filter((y) => !/^(19|20)\d\d$/.test(y)).length, u = (x.match(UNIT) || []).length;
+  if (/\d\s*(?:[+×÷*]|\s[x\/−-]\s|fois|multiplie\w* par|divise\w* par|times|divided by)\s*\(?\s*\d/.test(x) || /\d\s*%\s*(?:de|of|sur|on)\s*\d/.test(x)) return true; if (n < 2) return false;
+  if (/\bcalcul\w*/.test(x)) return true; const shop = /\bcombien (?:ca )?(?:cout|vau|val)\w*|\bprix (?:de|du|des|d')|\bprices? (?:of|for)\b|\bhow much (?:is|are|does|do)\b/.test(x);
+  if (!shop && /\b(?:combien|how (?:many|much|long|far))\b/.test(x)) return true;
+  return u >= 2 && /\b(?:combien|how (?:many|much|long|far)|quelle heure|what time|when (?:do|will)|distance|duree|vitesse|speed|moyenne|average|total|somme|sum|remise|reduction|discount|marge|margin|benefice|profit|pourcent\w*|percent\w*|reste|croise\w*|rattrape\w*|meet|catch)\b/.test(x);
+}
+const ASK_ = "(?:qui|quand|o[uù]|quel(?:le)?s?|combien|comment|pourquoi|est-ce|what|who|when|where|how|which|why)(?![a-zà-ÿ])", AND = RegExp(`\\s*,?\\s+(?:et|and|puis|then)\\s+(?:aussi\\s+|also\\s+)?(?=(?:[àa]\\s+|en\\s+|de\\s+|in\\s+|at\\s+)?${ASK_})`, 'i'), ONE = RegExp(`(?:^|[^a-zà-ÿ])${ASK_}`, 'i');
+const LEAN = /(?:^|[^a-zà-ÿ])(?:il|elle|ils|elles|lui|leur|son|sa|ses|[cç]a|cela|celui|celle|c'|l[àa]-bas|y|he|she|it|they|him|his|her|hers|its|their|them|that|this|there)(?![a-zà-ÿ])/i;   // it leans on what was said just before: the two stay together
+function parts(say) {
+  const G = []; let hold = ''; for (const s of say.split(/(?<=[?!])\s+|(?<=\.)\s+(?=[A-ZÀ-Þ0-9])|\n+/).map((x) => x.trim()).filter(Boolean)) { hold = hold ? hold + ' ' + s : s; if (/\?\s*$/.test(s)) { G.push(hold); hold = '' } } if (hold) G.length ? G[G.length - 1] += ' ' + hold : G.push(hold);
+  const out = []; for (const g of G) { const m = AND.exec(g); let P = m && ONE.test(g.slice(0, m.index)) ? [g.slice(0, m.index), g.slice(m.index + m[0].length)] : [g]; P.forEach((p, k) => { const q = p.replace(/\s*\?\s*$/, '').replace(/^(?:et|and|puis|then)\s+/i, ''); if (out.length && LEAN.test(q.replace(/\best-ce\b|\b(?:y a|il y a|fait-il|is there|is it)\b/gi, ' '))) out[out.length - 1] += (k ? m[0] : ' ') + p; else out.push(G.length > 1 || P.length > 1 ? p.replace(/^(?:et|and|puis|then)\s+/i, '') : p) }) } return out;
+}
+// the questions of a message that need the web, three at most. Asked for plainly, it is looked up in any case
+function wants(say, on) { const P = parts(say), W = P.filter((p) => !calc(p) && (ASKED.test(p) || on && FACTS.test(p))).slice(0, 3); return W.length ? P.length === 1 ? [say] : W : ASKED.test(say) ? [say] : [] }
 // what a message needs from the web, before it goes to the brain. step: said on the screen while it happens
 async function fetch_(say, before, on, step, s) {
-  const U = links(say), asks = ASKED.test(say); if (!U.length && !(asks || on && FACTS.test(say))) return null;
+  const U = links(say), Q = U.length ? [] : wants(say, on); if (!U.length && !Q.length) return null;
   if (navigator.onLine === false) return { text: '<web>\nThe phone has no internet right now, so nothing could be looked up. Say so.\n</web>', src: [] };
   const src = [], P = []; let left = 9000;
   for (const u of U) { step(`Opened ${host(u)}`); try { const r = await read(u, s), t = r.text.slice(0, U.length > 1 ? 4500 : 9000); left -= t.length; src.push({ url: r.url, title: r.title }); P.push(`Page: ${r.title}\nAddress: ${r.url}\n${r.video ? 'You only have the page of this video: title, channel, description, chapters and comments. You did not see or hear the video itself, and you say so.\n' : ''}${t}`) } catch (e) { if (s?.aborted) throw e; P.push(`Address: ${u}\nThis page could not be opened (${String(e?.message || e).slice(0, 80)}). Some sites, like Instagram, do not let anyone read them without signing in. Say that you could not open it. Do not guess what is on it.`) } }
-  if (!U.length) { const w = query(say, before), t = await look(TUBE.test(say) ? 'youtube' : 'search', w, step, s, null, left); P.push(t.text); src.push(...t.src) }
+  if (Q.length) {
+    const R = await Promise.all(Q.map((q, i) => look(TUBE.test(q) ? 'youtube' : 'search', query(q, i ? '' : before), i ? () => {} : step, s, null, Math.floor(left / Q.length))));
+    R.forEach((r, i) => P.push(Q.length > 1 ? `Looked up for this question: ${Q[i]}\n${r.text}` : r.text)); for (let k = 0; R.some((r) => r.src[k]); k++) for (const r of R) if (r.src[k] && !src.some((x) => x.url === r.src[k].url)) src.push(r.src[k]);   // one of each in turn, so that every question shows where its answer comes from
+  }
   return { text: `<web>\n${P.join('\n\n')}\n</web>`, src };
 }
 /* what he looks up by himself while he answers: search, youtube, news, weather or open. seen: all that was said and found so far. An address that was never seen is not opened, so that a page can not send him somewhere with what he knows */
@@ -132,7 +152,7 @@ async function look(kind, what, step, s, seen, room = 6000) {
   const P = [], src = []; let left = room; for (const r of R) { const t = r.text.slice(0, Math.max(0, Math.min(2600, left))); if (!t) break; left -= t.length; if (r.url) src.push({ url: r.url, title: r.title }); P.push(r.url ? `Result: ${r.title}\nAddress: ${r.url}\n${t}` : t) }
   return { text: P.join('\n\n'), src };
 }
-self.WEB = { tube_: (t) => TUBE.test(t), look, videos, place, weather, news, links, tube, plain, video, read, find, query, fetch: fetch_, needs: (t, on) => links(t).length > 0 || ASKED.test(t) || on && FACTS.test(t) };
+self.WEB = { tube_: (t) => TUBE.test(t), look, videos, place, weather, news, links, tube, plain, video, read, find, query, fetch: fetch_, calc, parts, wants, needs: (t, on) => links(t).length > 0 || wants(t, on).length > 0 };
 })();
 /* The other AI of the house, on the same phone. Hudson can read what Nora keeps, and she can read what he keeps. Read only: an app never writes in the other one, and private chats are never written anywhere, so they are never read */
 (() => {
@@ -149,7 +169,7 @@ const read = (fn, db = id) => new Promise((ok, no) => {
 const all = (s, dir, at = AT) => { const R = IDBKeyRange.bound(at + dir + '/', at + dir + '/\uffff'), k = s.getAllKeys(R), v = s.getAll(R); return () => k.result.map((x, i) => [x.split('/').at(-1), v.result[i]]) };
 
 const MAKES = /\b(site|page|landing|html|css|javascript|python|script|code|appli|application|app|programme|program|jeu|game|website|widget|calculatrice|calculator)\b/;
-const DEEP = /\b(compar\w*|meilleure?s?|best|(?:quel|quelle|quels|quelles)\b.{0,40}\b(?:choisir|acheter|prendre)|which\b.{0,40}\b(?:buy|choose|get)|prix|prices?|co[uû]te\w*|costs?|combien|avis|reviews?|recherches? (?:sur|approfondie)|research|avantages|inconv[ée]nients|pros and cons|enqu[êe]te|[ée]tudes?)(?![a-zà-ÿ])/i;
+const DEEP = /\b(compar\w*|meilleure?s?|best|(?:quel|quelle|quels|quelles)\b.{0,40}\b(?:choisir|acheter|prendre)|which\b.{0,40}\b(?:buy|choose|get)|prix(?! (?:nobel|goncourt|abel|pulitzer|renaudot|femina)(?![a-z]))|prices?|co[uû]te\w*|costs?|combien|avis|reviews?|recherches? (?:sur|approfondie)|research|avantages|inconv[ée]nients|pros and cons|enqu[êe]te|[ée]tudes?)(?![a-zà-ÿ])/i;
 const P = { there: false, on: false, n: 0, set: null, id, NAME, HER, SHE, HOME, want: () => true, card: () => '', look, find, asked, say, task, team, note, build, MAKES, DEEP, solo, old };
 async function look() {
   const r = await read((s) => { const a = s.get(AT + 'settings/main'), c = all(s, 'chats'); return () => ({ set: a.result, n: c().length }) }).catch((e) => { console.warn('pair', e?.message); return null });
